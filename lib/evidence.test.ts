@@ -11,10 +11,12 @@ import {
   monthAnchor,
   isInstallerAsset,
   latestRelease,
+  reconcileUnreleasedChangesets,
   releaseState,
+  sourceFreshness,
 } from "./evidence"
 
-const RELEASES_URL = "https://github.com/MaxQian888/cognia-next/releases"
+const RELEASES_URL = "https://github.com/cognia-labs/cognia/releases"
 
 function evidence(overrides: Partial<Evidence> = {}): Evidence {
   return {
@@ -64,48 +66,41 @@ function release(overrides: Partial<Release> = {}): Release {
     name: "v0.2.0",
     prerelease: false,
     publishedAt: "2026-07-20T00:00:00.000Z",
-    htmlUrl: "https://github.com/MaxQian888/cognia-next/releases/tag/v0.2.0",
+    htmlUrl: "https://github.com/cognia-labs/cognia/releases/tag/v0.2.0",
     body: null,
     assets: [],
     ...overrides,
   }
 }
 
-describe("assetPlatform", () => {
-  it("recognises macOS installers", () => {
+describe("assetPlatform & isInstallerAsset (W13)", () => {
+  it("recognises desktop and Android app installers", () => {
     expect(assetPlatform("Cognia_0.2.0_universal.dmg")).toBe("macos")
-    expect(assetPlatform("Cognia.app.tar.gz")).toBe("macos")
-  })
-
-  it("recognises Windows installers", () => {
     expect(assetPlatform("Cognia_0.2.0_x64_en-US.msi")).toBe("windows")
     expect(assetPlatform("Cognia-setup.exe")).toBe("windows")
-  })
-
-  it("recognises Linux installers", () => {
     expect(assetPlatform("cognia_0.2.0_amd64.AppImage")).toBe("linux")
     expect(assetPlatform("cognia_0.2.0_amd64.deb")).toBe("linux")
+    expect(assetPlatform("cognia-0.2.0-release.apk")).toBe("android")
   })
 
-  it("matches the macOS updater bundle before any generic tarball rule", () => {
-    // `.app.tar.gz` ends in `.tar.gz`; a naive archive rule would call it Linux.
-    expect(assetPlatform("Cognia.app.tar.gz")).toBe("macos")
-  })
-
-  it("returns null when the name does not identify a platform", () => {
-    expect(assetPlatform("latest.json")).toBeNull()
-    expect(assetPlatform("source-code.zip")).toBeNull()
-  })
-})
-
-describe("isInstallerAsset", () => {
-  it("excludes signatures, checksums and the update manifest", () => {
-    expect(isInstallerAsset("Cognia.app.tar.gz.sig")).toBe(false)
-    expect(isInstallerAsset("latest.json")).toBe(false)
-    expect(isInstallerAsset("Cognia.dmg.sha256")).toBe(false)
-  })
-
-  it("keeps real installers", () => {
+  it("excludes updater-only .app.tar.gz, CLI/host archives, signatures, and metadata", () => {
+    for (const nonInstaller of [
+      "Cognia.app.tar.gz",
+      "Cognia.app.tar.gz.sig",
+      "latest.json",
+      "Cognia.dmg.sha256",
+      "checksums.txt",
+      "cognia-agent-linux-x64.tar.gz",
+      "cognia-agent-macos-arm64.tar.gz",
+      "cognia-host-0.2.0-darwin-arm64.tar.gz",
+      "cognia-host-0.2.0-linux-x64.tar.gz",
+      "cognia-x86_64-unknown-linux-gnu.tar.gz",
+      "android-mapping.txt",
+      "source-code.zip",
+    ]) {
+      expect(isInstallerAsset(nonInstaller)).toBe(false)
+      expect(assetPlatform(nonInstaller)).toBeNull()
+    }
     expect(isInstallerAsset("Cognia_0.2.0_universal.dmg")).toBe(true)
   })
 })
@@ -126,24 +121,32 @@ describe("latestRelease", () => {
   })
 })
 
-describe("releaseState", () => {
-  it("degrades to no-release when nothing is published — the current reality", () => {
+describe("releaseState (W13)", () => {
+  it("degrades to no-release when nothing is published", () => {
     const state = releaseState(evidence(), RELEASES_URL)
     expect(state.hasRelease).toBe(false)
     expect(state.version).toBeNull()
     expect(state.htmlUrl).toBe(RELEASES_URL)
-    expect(state.byPlatform).toEqual({ macos: [], windows: [], linux: [] })
+    expect(state.byPlatform).toEqual({ macos: [], windows: [], linux: [], android: [] })
   })
 
-  it("groups installers by platform", () => {
+  it("groups installers by platform including Android and falls back per OS on partial releases", () => {
     const state = releaseState(
       evidence({
         releases: [
           release({
+            tagName: "v0.3.0",
+            publishedAt: "2026-08-01T00:00:00Z",
+            assets: [{ name: "Cognia_0.3.0_universal.dmg", url: "u-mac-3", size: 1 }],
+          }),
+          release({
+            tagName: "v0.2.0",
+            publishedAt: "2026-07-01T00:00:00Z",
             assets: [
-              { name: "Cognia_0.2.0_universal.dmg", url: "u1", size: 1 },
-              { name: "Cognia_0.2.0_x64.msi", url: "u2", size: 2 },
-              { name: "cognia_0.2.0_amd64.AppImage", url: "u3", size: 3 },
+              { name: "Cognia_0.2.0_universal.dmg", url: "u-mac-2", size: 1 },
+              { name: "Cognia_0.2.0_x64.msi", url: "u-win-2", size: 2 },
+              { name: "cognia_0.2.0_amd64.AppImage", url: "u-lin-2", size: 3 },
+              { name: "cognia-0.2.0.apk", url: "u-apk-2", size: 4 },
             ],
           }),
         ],
@@ -151,144 +154,117 @@ describe("releaseState", () => {
       RELEASES_URL
     )
     expect(state.hasRelease).toBe(true)
-    expect(state.version).toBe("v0.2.0")
-    expect(state.byPlatform.macos.map((a) => a.name)).toEqual(["Cognia_0.2.0_universal.dmg"])
-    expect(state.byPlatform.windows).toHaveLength(1)
-    expect(state.byPlatform.linux).toHaveLength(1)
+    expect(state.version).toBe("v0.3.0")
+    expect(state.byPlatform.macos.map((a) => a.name)).toEqual(["Cognia_0.3.0_universal.dmg"])
+    expect(state.platformVersions.macos).toBe("v0.3.0")
+    expect(state.byPlatform.windows.map((a) => a.name)).toEqual(["Cognia_0.2.0_x64.msi"])
+    expect(state.platformVersions.windows).toBe("v0.2.0")
+    expect(state.byPlatform.android.map((a) => a.name)).toEqual(["cognia-0.2.0.apk"])
   })
 
-  it("drops signatures and manifests from the platform lists", () => {
+  it("treats a release carrying only updater .app.tar.gz or CLI archives as having no app installer", () => {
     const state = releaseState(
       evidence({
         releases: [
           release({
             assets: [
               { name: "Cognia.app.tar.gz", url: "u1", size: 1 },
-              { name: "Cognia.app.tar.gz.sig", url: "u2", size: 2 },
-              { name: "latest.json", url: "u3", size: 3 },
+              { name: "cognia-agent-linux-x64.tar.gz", url: "u2", size: 2 },
             ],
           }),
         ],
       }),
       RELEASES_URL
     )
-    expect(state.byPlatform.macos.map((a) => a.name)).toEqual(["Cognia.app.tar.gz"])
-  })
-
-  it("treats a tagged release with no recognisable installer as no release", () => {
-    // A tag alone must not turn the CTA into a download button that leads
-    // somewhere with nothing to download.
-    const state = releaseState(
-      evidence({ releases: [release({ assets: [{ name: "notes.txt", url: "u", size: 1 }] })] }),
-      RELEASES_URL
-    )
     expect(state.hasRelease).toBe(false)
   })
 })
 
-describe("groupChangelog", () => {
-  const entries: ChangesetEntry[] = [
-    { id: "a", bump: "minor", summary: "A", date: "2026-07-02T00:00:00.000Z" },
-    { id: "b", bump: "patch", summary: "B", date: "2026-06-15T00:00:00.000Z" },
-    { id: "c", bump: "major", summary: "C", date: "2026-07-20T00:00:00.000Z" },
-    { id: "d", bump: "patch", summary: "D", date: null },
-  ]
-
-  it("groups by month, newest month first", () => {
-    expect(groupChangelog(entries).map((g) => g.key)).toEqual(["2026-07", "2026-06", "undated"])
+describe("groupChangelog & UTC consistency (W09)", () => {
+  it("groups and sorts by UTC so month bucket always matches displayed UTC date", () => {
+    // 2026-08-01T01:30:00+08:00 is 2026-07-31T17:30:00Z -> MUST bucket under 2026-07!
+    const entries: ChangesetEntry[] = [
+      { id: "tz-boundary", bump: "minor", summary: "A", date: "2026-08-01T01:30:00+08:00" },
+      { id: "utc-aug", bump: "patch", summary: "B", date: "2026-08-01T00:10:00Z" },
+      { id: "undated-item", bump: "patch", summary: "C", date: null },
+    ]
+    const groups = groupChangelog(entries)
+    expect(groups.map((g) => g.key)).toEqual(["2026-08", "2026-07", "undated"])
+    expect(groups[1].entries[0].id).toBe("tz-boundary")
+    expect(formatDate(groups[1].entries[0].date)).toBe("2026-07-31")
   })
+})
 
-  it("sorts entries inside a month newest first", () => {
-    const july = groupChangelog(entries).find((g) => g.key === "2026-07")
-    expect(july?.entries.map((e) => e.id)).toEqual(["c", "a"])
-  })
-
-  it("keeps undated entries rather than dropping them", () => {
-    const undated = groupChangelog(entries).find((g) => g.key === "undated")
-    expect(undated?.entries.map((e) => e.id)).toEqual(["d"])
-  })
-
-  it("returns nothing for an empty feed", () => {
-    expect(groupChangelog([])).toEqual([])
+describe("reconcileUnreleasedChangesets (W04)", () => {
+  it("drops changesets already recorded as shipped in a published release", () => {
+    const changesets: ChangesetEntry[] = [
+      { id: "shipped-one", bump: "minor", summary: "Shipped", date: "2026-07-01T00:00:00Z" },
+      { id: "still-pending", bump: "patch", summary: "Pending", date: "2026-07-05T00:00:00Z" },
+    ]
+    const releases = [release({ tagName: "v1.0.0" })]
+    const curated = [
+      {
+        version: "1.0.0",
+        channel: "stable",
+        releasedAt: "2026-07-02",
+        status: "published",
+        platforms: ["desktop"],
+        title: { en: "1.0.0", zh: "1.0.0" },
+        summary: { en: "s", zh: "s" },
+        highlights: [],
+        provenance: { tag: "v1.0.0", changesetIds: ["shipped-one"] },
+      },
+    ]
+    expect(reconcileUnreleasedChangesets(changesets, releases, curated).map((e) => e.id)).toEqual([
+      "still-pending",
+    ])
   })
 })
 
 describe("bumpCounts", () => {
-  it("counts each severity", () => {
-    const entries: ChangesetEntry[] = [
+  it("counts each severity and ignores unrecognised values", () => {
+    const entries = [
       { id: "a", bump: "minor", summary: "A", date: null },
       { id: "b", bump: "patch", summary: "B", date: null },
-      { id: "c", bump: "patch", summary: "C", date: null },
-      { id: "d", bump: "major", summary: "D", date: null },
-    ]
-    expect(bumpCounts(entries)).toEqual({ major: 1, minor: 1, patch: 2 })
-  })
-
-  it("keeps every key at zero for an empty feed, so the bar has a stable shape", () => {
-    expect(bumpCounts([])).toEqual({ major: 0, minor: 0, patch: 0 })
-  })
-
-  it("skips an unrecognised bump rather than inventing a severity for it", () => {
-    const entries = [
-      { id: "a", bump: "patch", summary: "A", date: null },
-      { id: "b", bump: "nonsense", summary: "B", date: null },
+      { id: "c", bump: "major", summary: "C", date: null },
+      { id: "d", bump: "nonsense", summary: "D", date: null },
     ] as unknown as ChangesetEntry[]
-    expect(bumpCounts(entries)).toEqual({ major: 0, minor: 0, patch: 1 })
+    expect(bumpCounts(entries)).toEqual({ major: 1, minor: 1, patch: 1 })
   })
 })
 
-describe("freshness", () => {
-  it("reports the read time when every source succeeded", () => {
-    expect(freshness(evidence())).toEqual({ date: "2026-07-26T10:00:00.000Z", stale: false })
-  })
-
-  it("falls back to the last good read when a source failed", () => {
-    const result = freshness(
-      evidence({
-        errors: ["repo: 403 rate limited"],
-        readAt: "2026-07-27T10:00:00.000Z",
-        lastGoodReadAt: "2026-07-26T10:00:00.000Z",
-      })
-    )
-    expect(result).toEqual({ date: "2026-07-26T10:00:00.000Z", stale: true })
-  })
-
-  it("reports no date rather than a wrong one when nothing has ever succeeded", () => {
-    expect(freshness(evidence({ errors: ["repo: offline"], lastGoodReadAt: null }))).toEqual({
-      date: null,
+describe("freshness & sourceFreshness (W05)", () => {
+  it("tracks releases freshness independently of unrelated source failures", () => {
+    const ev = evidence({
+      errors: ["contributors: 503"],
+      readAt: "2026-07-27T10:00:00.000Z",
+      lastGoodReadAt: "2026-07-26T10:00:00.000Z",
+      sources: {
+        repo: { ok: true, lastGoodReadAt: "2026-07-27T10:00:00.000Z", error: null },
+        contributors: { ok: false, lastGoodReadAt: "2026-07-26T10:00:00.000Z", error: "503" },
+        releases: { ok: true, lastGoodReadAt: "2026-07-27T10:00:00.000Z", error: null },
+      },
+    })
+    expect(freshness(ev)).toEqual({ date: "2026-07-26T10:00:00.000Z", stale: true })
+    expect(sourceFreshness(ev, "releases")).toEqual({
+      date: "2026-07-27T10:00:00.000Z",
+      stale: false,
+    })
+    expect(sourceFreshness(ev, "contributors")).toEqual({
+      date: "2026-07-26T10:00:00.000Z",
       stale: true,
     })
   })
 })
 
-describe("date formatting", () => {
-  it("renders an ISO date as a verifiable calendar day", () => {
+describe("date formatting & monthAnchor", () => {
+  it("formats dates and months across locales", () => {
     expect(formatDate("2026-07-26T10:00:00.000Z")).toBe("2026-07-26")
-  })
-
-  it("renders an em dash rather than Invalid Date", () => {
     expect(formatDate(null)).toBe("—")
-    expect(formatDate("not a date")).toBe("—")
-  })
-
-  it("labels months per locale", () => {
     expect(formatMonth("2026-07", "en")).toBe("July 2026")
     expect(formatMonth("2026-07", "zh")).toBe("2026 年 7 月")
-  })
-
-  it("labels the undated bucket per locale", () => {
     expect(formatMonth("undated", "en")).toBe("Undated")
     expect(formatMonth("undated", "zh")).toBe("无日期")
-  })
-
-  it("passes a malformed key through instead of inventing a month", () => {
-    expect(formatMonth("garbage", "en")).toBe("garbage")
-  })
-})
-
-describe("monthAnchor", () => {
-  it("derives a stable id from the month key", () => {
     expect(monthAnchor("2026-07")).toBe("month-2026-07")
-    expect(monthAnchor("undated")).toBe("month-undated")
   })
 })

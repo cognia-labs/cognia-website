@@ -147,16 +147,16 @@ export const zh: SiteCopy = {
       {
         title: "项目",
         links: [
-          { label: "源码", href: "https://github.com/MaxQian888/cognia-next" },
+          { label: "源码", href: "https://github.com/cognia-labs/cognia" },
           {
             label: "许可证",
-            href: "https://github.com/MaxQian888/cognia-next/blob/master/LICENSE",
+            href: "https://github.com/cognia-labs/cognia/blob/dev/LICENSE",
           },
-          { label: "发布", href: "https://github.com/MaxQian888/cognia-next/releases" },
+          { label: "发布", href: "https://github.com/cognia-labs/cognia/releases" },
           { label: "变更日志", route: "/changelog" },
           {
             label: "参与贡献",
-            href: "https://github.com/MaxQian888/cognia-next/blob/master/CONTRIBUTING.md",
+            href: "https://github.com/cognia-labs/cognia/blob/dev/CONTRIBUTING.md",
           },
         ],
       },
@@ -168,7 +168,7 @@ export const zh: SiteCopy = {
           { label: "信任", route: "/trust" },
           {
             label: "安全",
-            href: "https://github.com/MaxQian888/cognia-next/blob/master/SECURITY.md",
+            href: "https://github.com/cognia-labs/cognia/blob/dev/SECURITY.md",
           },
           { label: "架构", docsPath: "/docs/core/architecture" },
           { label: "下载", route: "/download" },
@@ -194,6 +194,9 @@ export const zh: SiteCopy = {
       platformMacos: "macOS",
       platformWindows: "Windows",
       platformLinux: "Linux",
+      platformAndroid: "Android",
+      platformUnavailable: "该平台暂未发布安装包。",
+      platformFromVersion: "来自 {version}",
       detecting: "正在识别你的平台",
     },
     viewSource: "查看源码",
@@ -604,7 +607,7 @@ export const zh: SiteCopy = {
           label: "源码",
           body: "整个应用公开，许可证为 AGPL-3.0-or-later——包括那些会接触你的文件、密钥与模型的部分。",
           linkLabel: "阅读源码",
-          href: "https://github.com/MaxQian888/cognia-next",
+          href: "https://github.com/cognia-labs/cognia",
         },
         {
           key: "data",
@@ -647,7 +650,7 @@ export const zh: SiteCopy = {
             "免费。整个应用以 AGPL-3.0-or-later 开源，仓库里没有任何付费版本。如果要花钱，花在你接入的模型上：provider 密钥、你已有的订阅，或者用本地运行时，一分钱也不用。",
           link: {
             label: "阅读许可证",
-            href: "https://github.com/MaxQian888/cognia-next/blob/master/LICENSE",
+            href: "https://github.com/cognia-labs/cognia/blob/dev/LICENSE",
           },
         },
         {
@@ -692,7 +695,7 @@ export const zh: SiteCopy = {
             "在 GitHub 上提 issue 或 pull request。贡献指南写了环境搭建；安全问题请按安全策略报告，不要发到公开的 issue 里。",
           link: {
             label: "贡献指南",
-            href: "https://github.com/MaxQian888/cognia-next/blob/master/CONTRIBUTING.md",
+            href: "https://github.com/cognia-labs/cognia/blob/dev/CONTRIBUTING.md",
           },
         },
       ],
@@ -1364,22 +1367,22 @@ export const zh: SiteCopy = {
         {
           claim: "应用以 AGPL-3.0-or-later 授权",
           source: "仓库中的 LICENSE",
-          href: "https://github.com/MaxQian888/cognia-next/blob/master/LICENSE",
+          href: "https://github.com/cognia-labs/cognia/blob/dev/LICENSE",
         },
         {
           claim: "源码公开且完整",
           source: "仓库本身",
-          href: "https://github.com/MaxQian888/cognia-next",
+          href: "https://github.com/cognia-labs/cognia",
         },
         {
           claim: "桌面产物由带签名的流程产出",
           source: "仓库中的发布 workflow",
-          href: "https://github.com/MaxQian888/cognia-next/blob/master/.github/workflows/release.yml",
+          href: "https://github.com/cognia-labs/cognia/blob/dev/.github/workflows/release.yml",
         },
         {
           claim: "已发布的版本与支持的平台",
           source: "GitHub Releases，构建期读取",
-          href: "https://github.com/MaxQian888/cognia-next/releases",
+          href: "https://github.com/cognia-labs/cognia/releases",
         },
         {
           claim: "每个子系统的实际行为",
@@ -1435,7 +1438,7 @@ export const zh: SiteCopy = {
       title: "从源码构建",
       body: "桌面构建可以从仓库复现。发布流程走的就是这条路径。",
       steps: [
-        { label: "克隆仓库", command: "git clone https://github.com/MaxQian888/cognia-next" },
+        { label: "克隆仓库", command: "git clone https://github.com/cognia-labs/cognia" },
         { label: "安装依赖", command: "pnpm install" },
         { label: "构建桌面应用", command: "pnpm tauri build" },
       ],
@@ -1939,6 +1942,7 @@ export const zh: SiteCopy = {
     unreleasedTitle: "未发布",
     unreleasedNote:
       "这些改动已经合入，等待第一个打了 tag 的发布。每一条都是在改动发生的当时写下的。",
+    unreleasedNotePostRelease: "这些改动已合入开发分支，将随下一个正式 tag 发布。",
     releasedTitle: "已发布",
     emptyState: "暂无条目。",
     bumpLabels: { major: "破坏性", minor: "功能", patch: "修复" },
@@ -1948,5 +1952,26 @@ export const zh: SiteCopy = {
     expandEntry: "展开全文",
     collapseEntry: "收起",
     showMoreEntries: "再显示 {count} 条",
+    loadingMonth: "正在加载条目…",
+    loadMonthFailed: "无法加载该月份的变更条目。",
+    loadedMoreAnnouncement: "已加载 {count} 条更多记录，当前共显示 {shown} / {total} 条。",
+    searchLabel: "搜索未发布条目",
+    searchPlaceholder: "按关键词、包名或条目 ID 筛选…",
+    allBumpsLabel: "全部级别",
+    allPackagesLabel: "全部组件",
+    clearFilters: "清除筛选",
+    noMatches: "没有符合当前筛选条件的条目。",
+    searchingLabel: "正在加载搜索索引…",
+    viewReleasePage: "版本详情页",
+    viewOnGithub: "在 GitHub 查看",
+    backToChangelog: "返回变更日志",
+    rssLabel: "RSS 订阅",
+    englishOnlyNotice: "未发布的开发提交记录以英文撰写；正式版本的精选发布说明会提供中文摘要。",
+    releasesStaleNotice: "发布列表最近一次刷新失败，当前展示 {date} 的缓存快照。",
+    releasesFreshLabel: "发布列表更新于 {date}",
+    prLabel: "PR #{pr}",
+    commitLabel: "提交 {sha}",
+    uncommittedLabel: "待提交",
+    permalinkLabel: "直链",
   },
 }

@@ -4,26 +4,29 @@ import { zh } from "@web/content/zh"
 import type { ReleaseState } from "@web/lib/evidence"
 import { DownloadCta } from "./download-cta"
 
-const RELEASES_URL = "https://github.com/MaxQian888/cognia-next/releases"
+const RELEASES_URL = "https://github.com/cognia-labs/cognia/releases"
 
 const noRelease: ReleaseState = {
   hasRelease: false,
   version: null,
   publishedAt: null,
   htmlUrl: RELEASES_URL,
-  byPlatform: { macos: [], windows: [], linux: [] },
+  byPlatform: { macos: [], windows: [], linux: [], android: [] },
+  platformVersions: { macos: null, windows: null, linux: null, android: null },
 }
 
 const withRelease: ReleaseState = {
   hasRelease: true,
   version: "v0.2.0",
   publishedAt: "2026-07-20T00:00:00.000Z",
-  htmlUrl: "https://github.com/MaxQian888/cognia-next/releases/tag/v0.2.0",
+  htmlUrl: "https://github.com/cognia-labs/cognia/releases/tag/v0.2.0",
   byPlatform: {
     macos: [{ name: "Cognia.dmg", url: "u", size: 1 }],
     windows: [],
     linux: [],
+    android: [],
   },
+  platformVersions: { macos: "v0.2.0", windows: null, linux: null, android: null },
 }
 
 describe("DownloadCta with no published release", () => {
@@ -55,7 +58,7 @@ describe("DownloadCta with no published release", () => {
     render(<DownloadCta locale="en" copy={en.common} state={noRelease} docsOrigin="https://d" />)
     expect(screen.getByRole("link", { name: en.common.viewSource })).toHaveAttribute(
       "href",
-      "https://github.com/MaxQian888/cognia-next"
+      "https://github.com/cognia-labs/cognia"
     )
   })
 

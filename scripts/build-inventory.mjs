@@ -90,13 +90,22 @@ function testFiles(root) {
 }
 
 export function collectInventory(root) {
-  const visual = join(root, "types", "workflow", "visual.ts")
+  const visualCandidates = [
+    join(root, "packages", "plugin-contract", "src", "types", "workflow", "visual.ts"),
+    join(root, "types", "workflow", "visual.ts"),
+  ]
+  let kindCount = 0
+  for (const visual of visualCandidates) {
+    if (!existsSync(visual)) continue
+    kindCount = workflowNodeKinds(readFileSync(visual, "utf8"))
+    if (kindCount > 0) break
+  }
   return {
     plugins: directoriesWith(join(root, "plugins"), "plugin.json"),
     connectors: directories(join(root, "lib", "connectors", "adapters"), (name) =>
       name.startsWith("_")
     ),
-    workflowNodeKinds: existsSync(visual) ? workflowNodeKinds(readFileSync(visual, "utf8")) : 0,
+    workflowNodeKinds: kindCount,
     crates: directoriesWith(join(root, "crates"), "Cargo.toml"),
     packages: directoriesWith(join(root, "packages"), "package.json"),
     adrs: adrs(root),

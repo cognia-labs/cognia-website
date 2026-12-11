@@ -129,7 +129,7 @@ test("every selector the capture waits on exists in the pinned product source sn
   assert.equal(CHAT_SURFACE_SELECTOR, '[data-slot="chat-surface-stage"]')
   assert.match(
     productSource("components/artifacts/artifact-workspace-dock.tsx"),
-    /data-testid="artifact-workspace-dock"/
+    /data-testid=(?:"artifact-workspace-dock"|\{[^}]*"artifact-workspace-dock")/
   )
   assert.equal(JUMP_TO_LATEST_SELECTOR, '[data-testid="conversation-jump-pill"]')
   assert.match(

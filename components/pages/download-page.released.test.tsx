@@ -31,6 +31,11 @@ jest.mock("@web/content/generated/evidence.json", () => ({
           url: "https://example.test/linux.AppImage",
           size: 3,
         },
+        {
+          name: "cognia-0.2.0.apk",
+          url: "https://example.test/android.apk",
+          size: 5,
+        },
         // Carries no platform token — must not land in any column.
         { name: "checksums.txt", url: "https://example.test/checksums.txt", size: 4 },
       ],
@@ -100,11 +105,11 @@ describe("DownloadPage with a published release", () => {
     expect(screen.getByText(zh.download.platformsTitle)).toBeInTheDocument()
   })
 
-  it("groups the columns in a stable platform order", () => {
+  it("groups the columns in a stable platform order including Android", () => {
     const { container } = render(<DownloadPage locale="en" />)
-    const grid = container.querySelector(".md\\:grid-cols-3")
+    const grid = container.querySelector(".lg\\:grid-cols-4")
     expect(grid).not.toBeNull()
     const columns = within(grid as HTMLElement).getAllByRole("listitem")
-    expect(columns.length).toBe(3)
+    expect(columns.length).toBe(4)
   })
 })

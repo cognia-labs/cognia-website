@@ -148,16 +148,16 @@ export const en: SiteCopy = {
       {
         title: "Project",
         links: [
-          { label: "Source", href: "https://github.com/MaxQian888/cognia-next" },
+          { label: "Source", href: "https://github.com/cognia-labs/cognia" },
           {
             label: "License",
-            href: "https://github.com/MaxQian888/cognia-next/blob/master/LICENSE",
+            href: "https://github.com/cognia-labs/cognia/blob/dev/LICENSE",
           },
-          { label: "Releases", href: "https://github.com/MaxQian888/cognia-next/releases" },
+          { label: "Releases", href: "https://github.com/cognia-labs/cognia/releases" },
           { label: "Changelog", route: "/changelog" },
           {
             label: "Contributing",
-            href: "https://github.com/MaxQian888/cognia-next/blob/master/CONTRIBUTING.md",
+            href: "https://github.com/cognia-labs/cognia/blob/dev/CONTRIBUTING.md",
           },
         ],
       },
@@ -169,7 +169,7 @@ export const en: SiteCopy = {
           { label: "Trust", route: "/trust" },
           {
             label: "Security",
-            href: "https://github.com/MaxQian888/cognia-next/blob/master/SECURITY.md",
+            href: "https://github.com/cognia-labs/cognia/blob/dev/SECURITY.md",
           },
           { label: "Architecture", docsPath: "/docs/core/architecture" },
           { label: "Download", route: "/download" },
@@ -195,6 +195,9 @@ export const en: SiteCopy = {
       platformMacos: "macOS",
       platformWindows: "Windows",
       platformLinux: "Linux",
+      platformAndroid: "Android",
+      platformUnavailable: "No installer published for this platform yet.",
+      platformFromVersion: "From {version}",
       detecting: "Detecting your platform",
     },
     viewSource: "View source",
@@ -637,7 +640,7 @@ export const en: SiteCopy = {
           label: "Source",
           body: "The whole application is public and licensed AGPL-3.0-or-later — including the parts that talk to your files, your keys and your models.",
           linkLabel: "Read the source",
-          href: "https://github.com/MaxQian888/cognia-next",
+          href: "https://github.com/cognia-labs/cognia",
         },
         {
           key: "data",
@@ -680,7 +683,7 @@ export const en: SiteCopy = {
             "Yes. The whole application is open source under AGPL-3.0-or-later, and there is no paid tier in the repository. If you pay for anything, it is the model you connect: a provider key, a subscription you already have, or nothing at all for a local runtime.",
           link: {
             label: "Read the license",
-            href: "https://github.com/MaxQian888/cognia-next/blob/master/LICENSE",
+            href: "https://github.com/cognia-labs/cognia/blob/dev/LICENSE",
           },
         },
         {
@@ -725,7 +728,7 @@ export const en: SiteCopy = {
             "Open an issue or a pull request on GitHub. The contributing guide covers the setup, and security reports follow the security policy rather than the public tracker.",
           link: {
             label: "Contributing guide",
-            href: "https://github.com/MaxQian888/cognia-next/blob/master/CONTRIBUTING.md",
+            href: "https://github.com/cognia-labs/cognia/blob/dev/CONTRIBUTING.md",
           },
         },
       ],
@@ -1406,22 +1409,22 @@ export const en: SiteCopy = {
         {
           claim: "The application is licensed AGPL-3.0-or-later",
           source: "LICENSE in the repository",
-          href: "https://github.com/MaxQian888/cognia-next/blob/master/LICENSE",
+          href: "https://github.com/cognia-labs/cognia/blob/dev/LICENSE",
         },
         {
           claim: "The source is public and complete",
           source: "The repository itself",
-          href: "https://github.com/MaxQian888/cognia-next",
+          href: "https://github.com/cognia-labs/cognia",
         },
         {
           claim: "Desktop builds are produced by a signed workflow",
           source: "The release workflow in the repository",
-          href: "https://github.com/MaxQian888/cognia-next/blob/master/.github/workflows/release.yml",
+          href: "https://github.com/cognia-labs/cognia/blob/dev/.github/workflows/release.yml",
         },
         {
           claim: "Published releases and supported platforms",
           source: "GitHub Releases, read at build time",
-          href: "https://github.com/MaxQian888/cognia-next/releases",
+          href: "https://github.com/cognia-labs/cognia/releases",
         },
         {
           claim: "How each subsystem behaves",
@@ -1480,7 +1483,7 @@ export const en: SiteCopy = {
       steps: [
         {
           label: "Clone the repository",
-          command: "git clone https://github.com/MaxQian888/cognia-next",
+          command: "git clone https://github.com/cognia-labs/cognia",
         },
         { label: "Install dependencies", command: "pnpm install" },
         { label: "Build the desktop application", command: "pnpm tauri build" },
@@ -1994,6 +1997,8 @@ export const en: SiteCopy = {
     unreleasedTitle: "Unreleased",
     unreleasedNote:
       "These changes are merged and awaiting the first tagged release. Each entry was written when the change was made.",
+    unreleasedNotePostRelease:
+      "These changes are merged on the development branch and queued for the next tagged release.",
     releasedTitle: "Released",
     emptyState: "No entries yet.",
     bumpLabels: { major: "Breaking", minor: "Feature", patch: "Fix" },
@@ -2003,5 +2008,27 @@ export const en: SiteCopy = {
     expandEntry: "Read the full entry",
     collapseEntry: "Show less",
     showMoreEntries: "Show {count} more",
+    loadingMonth: "Loading entries…",
+    loadMonthFailed: "Could not load entries for this month.",
+    loadedMoreAnnouncement: "Loaded {count} more entries. Showing {shown} of {total}.",
+    searchLabel: "Search unreleased entries",
+    searchPlaceholder: "Filter by keyword, package, or entry id…",
+    allBumpsLabel: "All types",
+    allPackagesLabel: "All packages",
+    clearFilters: "Clear filters",
+    noMatches: "No entries match your current filter.",
+    searchingLabel: "Loading search index…",
+    viewReleasePage: "Release page",
+    viewOnGithub: "View on GitHub",
+    backToChangelog: "Back to changelog",
+    rssLabel: "RSS feed",
+    englishOnlyNotice:
+      "Developer commit-time entries are authored in English; curated release notes include localized summaries.",
+    releasesStaleNotice: "Release feed could not be refreshed; showing snapshot from {date}.",
+    releasesFreshLabel: "Releases checked {date}",
+    prLabel: "PR #{pr}",
+    commitLabel: "Commit {sha}",
+    uncommittedLabel: "Pending commit",
+    permalinkLabel: "Permalink",
   },
 }

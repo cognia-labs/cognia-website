@@ -22,8 +22,9 @@ const releaseState: ReleaseState = {
   hasRelease: false,
   version: null,
   publishedAt: null,
-  htmlUrl: "https://github.com/MaxQian888/cognia-next/releases",
-  byPlatform: { macos: [], windows: [], linux: [] },
+  htmlUrl: "https://github.com/cognia-labs/cognia/releases",
+  byPlatform: { macos: [], windows: [], linux: [], android: [] },
+  platformVersions: { macos: null, windows: null, linux: null, android: null },
 }
 
 function renderHero(locale: "en" | "zh" = "en") {

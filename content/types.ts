@@ -122,6 +122,9 @@ export interface CommonCopy {
     platformMacos: string
     platformWindows: string
     platformLinux: string
+    platformAndroid: string
+    platformUnavailable: string
+    platformFromVersion: string
     detecting: string
   }
   viewSource: string
@@ -737,6 +740,8 @@ export interface ChangelogPageCopy {
   header: PageHeader
   unreleasedTitle: string
   unreleasedNote: string
+  /** Shown when at least one tagged release exists, avoiding contradictory "first tag" copy (W04). */
+  unreleasedNotePostRelease: string
   releasedTitle: string
   emptyState: string
   bumpLabels: { major: string; minor: string; patch: string }
@@ -750,6 +755,33 @@ export interface ChangelogPageCopy {
   collapseEntry: string
   /** Button under a month showing only its first page of entries. `{count}` is the remainder. */
   showMoreEntries: string
+  /** Shown while an older month chunk is being fetched on demand (P01). */
+  loadingMonth: string
+  /** Shown when a month chunk request fails. */
+  loadMonthFailed: string
+  /** Screen-reader status announcement after appending entries (W12). */
+  loadedMoreAnnouncement: string
+  /** Search & filter controls (W11). */
+  searchLabel: string
+  searchPlaceholder: string
+  allBumpsLabel: string
+  allPackagesLabel: string
+  clearFilters: string
+  noMatches: string
+  searchingLabel: string
+  /** Per-release detail links & RSS (W06, W11). */
+  viewReleasePage: string
+  viewOnGithub: string
+  backToChangelog: string
+  rssLabel: string
+  /** Honest language & staleness notices (W05, W10). */
+  englishOnlyNotice: string
+  releasesStaleNotice: string
+  releasesFreshLabel: string
+  prLabel: string
+  commitLabel: string
+  uncommittedLabel: string
+  permalinkLabel: string
 }
 
 /* -------------------------------------------------------------------------- */

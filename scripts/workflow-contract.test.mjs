@@ -32,9 +32,10 @@ test("evidence verification preserves reviewed write boundaries and exports an a
   assert.equal(refresh.on.workflow_dispatch.inputs.verify_only.default, false)
   const steps = refresh.jobs.refresh.steps
   const product = steps.find((step) => step.name === "Read the product from an explicit checkout")
-  assert.equal(product.with.repository, "MaxQian888/cognia-next")
+  assert.equal(product.with.repository, "cognia-labs/cognia")
   assert.equal(product.with.ref, "dev")
   assert.equal(product.with["persist-credentials"], false)
+  assert.deepEqual(refresh.on.repository_dispatch.types, ["product-release"])
   const update = steps.find((step) => step.name === "Create a reviewable snapshot update")
   assert.equal(update.if, "inputs.verify_only != true")
   assert.match(refresh.jobs.refresh.if, /refs\/heads\/main/)

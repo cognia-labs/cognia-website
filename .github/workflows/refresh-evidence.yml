@@ -6,6 +6,8 @@ on:
         description: Validate fresh evidence and upload it without creating an update branch
         type: boolean
         default: false
+  repository_dispatch:
+    types: [product-release]
 permissions:
   contents: write
 concurrency:
@@ -13,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   refresh:
-    if: github.ref == 'refs/heads/main' || inputs.verify_only == true
+    if: github.ref == 'refs/heads/main' || inputs.verify_only == true || github.event_name == 'repository_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -27,7 +29,7 @@ jobs:
       - name: Read the product from an explicit checkout
         uses: actions/checkout@v7
         with:
-          repository: MaxQian888/cognia-next
+          repository: cognia-labs/cognia
           ref: dev
           fetch-depth: 0
           path: .cache/product-source
@@ -36,6 +38,7 @@ jobs:
       - run: pnpm evidence:update
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - run: pnpm changelog:assets
       - run: pnpm test:scripts && pnpm test && pnpm typecheck && pnpm build
       - name: Preserve refreshed evidence
         uses: actions/upload-artifact@v7
@@ -44,6 +47,7 @@ jobs:
           path: |
             content/generated/product-source.json
             content/generated/evidence.json
+            content/generated/changelog-manifest.json
           if-no-files-found: error
           retention-days: 14
       - name: Summarize product evidence
@@ -55,14 +59,14 @@ jobs:
         env:
           UPDATE_BRANCH: codex/chore-refresh-evidence-${{ github.run_id }}
         run: |
-          if git diff --quiet -- content/generated/product-source.json content/generated/evidence.json; then
+          if git diff --quiet -- content/generated/product-source.json content/generated/evidence.json content/generated/changelog-manifest.json public/data/changelog public/changelog public/zh/changelog; then
             echo 'No evidence changes'
             exit 0
           fi
           git switch -c "$UPDATE_BRANCH"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add content/generated/product-source.json content/generated/evidence.json
+          git add content/generated/product-source.json content/generated/evidence.json content/generated/changelog-manifest.json public/data/changelog public/changelog public/zh/changelog
           git commit -m 'chore(evidence): refresh product snapshot'
           git push origin "$UPDATE_BRANCH"
           {

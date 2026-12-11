@@ -20,13 +20,13 @@ export const DEV_SITE_URL = "http://localhost:3002"
 export const DEV_DOCS_URL = "http://localhost:3001"
 
 export const SITE_NAME = "Cognia"
-export const REPO_OWNER = "MaxQian888"
-export const REPO_NAME = "cognia-next"
+export const REPO_OWNER = "cognia-labs"
+export const REPO_NAME = "cognia"
 export const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`
-export const LICENSE_URL = `${REPO_URL}/blob/master/LICENSE`
+export const LICENSE_URL = `${REPO_URL}/blob/dev/LICENSE`
 export const RELEASES_URL = `${REPO_URL}/releases`
-export const SECURITY_URL = `${REPO_URL}/blob/master/SECURITY.md`
-export const CONTRIBUTING_URL = `${REPO_URL}/blob/master/CONTRIBUTING.md`
+export const SECURITY_URL = `${REPO_URL}/blob/dev/SECURITY.md`
+export const CONTRIBUTING_URL = `${REPO_URL}/blob/dev/CONTRIBUTING.md`
 export const LICENSE_SPDX = "AGPL-3.0-or-later"
 
 type SiteEnv = {

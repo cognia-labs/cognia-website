@@ -28,6 +28,7 @@ export function DownloadPage({ locale }: { locale: Locale }) {
     { key: "macos", label: copy.common.download.platformMacos },
     { key: "windows", label: copy.common.download.platformWindows },
     { key: "linux", label: copy.common.download.platformLinux },
+    { key: "android", label: copy.common.download.platformAndroid },
   ]
 
   return (
@@ -59,24 +60,45 @@ export function DownloadPage({ locale }: { locale: Locale }) {
                 {copy.common.download.version} {state.version} · {copy.common.download.published}{" "}
                 {formatDate(state.publishedAt)}
               </p>
-              <div className="mt-8 grid gap-px bg-hairline md:grid-cols-3">
-                {platforms.map((platform) => (
-                  <div key={platform.key} className="bg-paper p-6">
-                    <p className="font-medium text-ink">{platform.label}</p>
-                    <ul className="mt-4 flex flex-col gap-2">
-                      {state.byPlatform[platform.key].map((asset) => (
-                        <li key={asset.name}>
-                          <a
-                            href={asset.url}
-                            className="font-mono text-xs text-ink underline decoration-hairline-strong underline-offset-4"
-                          >
-                            {asset.name}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+              <div className="mt-8 grid gap-px bg-hairline md:grid-cols-2 lg:grid-cols-4">
+                {platforms.map((platform) => {
+                  const assets = state.byPlatform[platform.key]
+                  const platformVersion = state.platformVersions[platform.key]
+                  const fromEarlier =
+                    platformVersion && state.version && platformVersion !== state.version
+                  return (
+                    <div key={platform.key} className="bg-paper p-6">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <p className="font-medium text-ink">{platform.label}</p>
+                        {fromEarlier ? (
+                          <span className="font-mono text-[11px] text-muted">
+                            {format(copy.common.download.platformFromVersion, {
+                              version: platformVersion,
+                            })}
+                          </span>
+                        ) : null}
+                      </div>
+                      {assets.length > 0 ? (
+                        <ul className="mt-4 flex flex-col gap-2">
+                          {assets.map((asset) => (
+                            <li key={asset.name}>
+                              <a
+                                href={asset.url}
+                                className="font-mono text-xs text-ink underline decoration-hairline-strong underline-offset-4"
+                              >
+                                {asset.name}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-4 text-xs text-muted">
+                          {copy.common.download.platformUnavailable}
+                        </p>
+                      )}
+                    </div>
+                  )
+                })}
               </div>
               <p className="mt-6 font-mono text-xs text-muted">
                 <a

@@ -128,11 +128,17 @@ describe("EntryPoints", () => {
     expect(zh.surfaces.entryPoints.channels).toHaveLength(adapters.length)
   })
 
-  it("quotes the resume command and the capture shortcut from their defining modules", () => {
+  it("quotes the resume command and pins the browser companion repository from product sources", () => {
     const args = productSource.sourceFiles["cli/src/cli/args.ts"]
     expect(args).toContain('"continue"')
-    const wxt = productSource.sourceFiles["browser-extension/wxt.config.ts"]
-    expect(wxt).toContain(CAPTURE_SHORTCUT)
+    const companion = JSON.parse(
+      productSource.sourceFiles["integrations/browser-companion.json"]
+    ) as {
+      repository: string
+      revision: string
+    }
+    expect(companion.repository).toBe("cognia-labs/cognia-browser-extension")
+    expect(companion.revision).toMatch(/^[a-f0-9]{39,40}$/)
   })
 
   it("sets the chat platform names in the reading face, not mono", () => {
