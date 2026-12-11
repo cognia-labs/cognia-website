@@ -9,6 +9,9 @@ const short = {
   bump: "minor" as const,
   summary: "Ships the **notice** area.",
   date: "2026-07-26T00:00:00Z",
+  packages: ["cognia-next"],
+  pr: 42,
+  commit: "abcdef1234567890abcdef1234567890abcdef12",
 }
 
 const long = {
@@ -19,7 +22,7 @@ const long = {
 }
 
 describe("ChangelogEntry", () => {
-  it("labels the severity in words and glyph, and dates the entry", () => {
+  it("labels the severity in words and glyph, dates the entry, and links PR/commit provenance (W07)", () => {
     render(
       <ul>
         <ChangelogEntry entry={short} copy={en.changelog} />
@@ -27,6 +30,15 @@ describe("ChangelogEntry", () => {
     )
     expect(screen.getByText(en.changelog.bumpLabels.minor)).toBeInTheDocument()
     expect(screen.getByText("2026-07-26")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "PR #42" })).toHaveAttribute(
+      "href",
+      "https://github.com/cognia-labs/cognia/pull/42"
+    )
+    expect(screen.getByRole("link", { name: "Commit abcdef1" })).toHaveAttribute(
+      "href",
+      "https://github.com/cognia-labs/cognia/commit/abcdef1234567890abcdef1234567890abcdef12"
+    )
+    expect(screen.getByText("cognia-next")).toBeInTheDocument()
   })
 
   it("renders the body from its Markdown", () => {
@@ -49,31 +61,26 @@ describe("ChangelogEntry", () => {
     expect(container.querySelector("[data-folded]")).toBeNull()
   })
 
-  it("folds a long entry and expands it on request, exposing the state", () => {
+  it("defers mounting secondary blocks while folded and renders them on expand (P02, W12)", () => {
     const { container } = render(
       <ul>
         <ChangelogEntry entry={long} copy={en.changelog} />
       </ul>
     )
     expect(container.querySelector("[data-folded]")).toBeInTheDocument()
+    // Secondary block is NOT mounted in DOM until expanded.
+    expect(screen.queryByText("On upgrade:")).toBeNull()
+
     const toggle = screen.getByRole("button", { name: en.changelog.expandEntry })
     expect(toggle).toHaveAttribute("aria-expanded", "false")
 
     fireEvent.click(toggle)
     expect(container.querySelector("[data-folded]")).toBeNull()
+    expect(screen.getByText("On upgrade:")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: en.changelog.collapseEntry })).toHaveAttribute(
       "aria-expanded",
       "true"
     )
-  })
-
-  it("keeps the whole body in the document while folded", () => {
-    render(
-      <ul>
-        <ChangelogEntry entry={long} copy={en.changelog} />
-      </ul>
-    )
-    expect(screen.getByText("On upgrade:")).toBeInTheDocument()
   })
 
   it("shows an undated entry without inventing a date", () => {
@@ -85,12 +92,13 @@ describe("ChangelogEntry", () => {
     expect(screen.getByText("—")).toBeInTheDocument()
   })
 
-  it("localises the toggle", () => {
-    render(
+  it("localises the toggle and tags English body with lang=en on Chinese page (W10)", () => {
+    const { container } = render(
       <ul>
-        <ChangelogEntry entry={long} copy={zh.changelog} />
+        <ChangelogEntry entry={long} copy={zh.changelog} locale="zh" />
       </ul>
     )
     expect(screen.getByRole("button", { name: zh.changelog.expandEntry })).toBeInTheDocument()
+    expect(container.querySelector('[lang="en"]')).toBeInTheDocument()
   })
 })

@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "totalEntries": 2766,
+  "bumpCounts": {
+    "major": 13,
+    "minor": 1128,
+    "patch": 1625
+  },
+  "packages": [
+    "@cognia/agent",
+    "@cognia/agent-host-darwin-arm64",
+    "@cognia/agent-host-linux-x64",
+    "@cognia/agent-host-win32-x64",
+    "@cognia/plugin-sdk",
+    "@cognia/redact",
+    "cognia-next"
+  ],
+  "months": [
+    {
+      "key": "2026-12",
+      "count": 194,
+      "chunkUrl": "/data/changelog/months/2026-12.json",
+      "initialEntries": [
+        {
+          "id": "changelog-pipeline-and-updates-hardening",
+          "bump": "minor",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Fix Changesets workspace package validation, add curated bilingual release notes with GitHub/Tauri/catalog/store verification gates, sync `Cargo.lock` in `version:sync`, unify desktop and Android Play update-note matching and SemVer 2.0.0 prerelease ordering, unblock catalog-independent update checks, and upgrade About and Update Center release notes with UTC locale dates and post-upgrade What's New awareness.",
+          "date": "2026-12-11T15:36:22.000Z",
+          "commit": "c8a2620c170521eee5970e32cbee6af37a0168b6",
+          "pr": null
+        },
+        {
+          "id": "fix-agent-session-portability",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Fix external-agent session import/export integrity, native resume, Live Sync lifecycle, CLI canonical round-trip fidelity, and large-history performance bottlenecks (A01–A12, A14, A16, A18, A19, A21–A30).",
+          "date": "2026-12-11T15:35:35.000Z",
+          "commit": "a7c04b0b1717f4a332e5049ed370b8185e2f5a5c",
+          "pr": null
+        },
+        {
+          "id": "desktop-hosting-readiness-and-autostart-diagnostics",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Surfaced desktop Host readiness blockers (locked local account, uninitialized scheduler, recovery safe mode, and OS sleep-prevention failures) in Desktop preferences, Connectivity overview, and the lock screen; added login-item effective status diagnostics and last verified login-launch receipts; and added a two-phase native liveness probe so hidden Host WebViews recover from main-thread hangs without false reloads during background timer throttling.",
+          "date": "2026-12-11T13:45:12.000Z",
+          "commit": "a0e456e2aeaa5110ec7509a59cef8d79190f8d8b",
+          "pr": null
+        },
+        {
+          "id": "fix-sharing-writing-audit",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Fixed public share link and Canvas writing/collaboration reliability gaps from the sharing & writing audit:\n\n- **Share links (S02, S03, S04, S05, A05)**: Added authorized privacy-projected quote-card sharing with Host projection proof (`buildQuoteCardShare`), surfaced unavailable-media notices on direct link creation, matched multi-conversation `sessionIds` when revoking links on conversation deletion, withdrew orphaned remote links with typed `ShareLocalRecordError` feedback when local storage fails, provided a default Settings link when the share worker is unconfigured, respected already-aborted `AbortSignal`s before blob upload/download, and prevented legacy secret migration from clobbering concurrent revocations.\n- **Canvas collaboration (W01, A02, A03, A09)**: Added authorized cold-device remote Canvas fetching and workspace switching on `/canvas/join`, lifted live collaboration session ownership above `<Activity>`-hidden side panels, added operation acknowledgements (`ack` frames), idempotent replay of unacknowledged operations on reconnect, and working manual recovery after retry exhaustion, synced external store writes (review apply / version restore / suggestion apply) back into active `Y.Text`, and resolved cross-device share URLs against `CollabConnection.webOrigin`.\n- **Canvas AI, suggestions, versioning & mobile editing (W02–W05, W07, A07, A08)**: Bound AI actions and proposals to flushed request-time baselines so concurrent human edits mark proposals stale rather than being deleted, fixed 1-based line/column suggestion application and windowed line offsets, flushed pending editor buffers before version save/restore/export/duplicate, marked auto-saves with `isAutoSave: true` and skipped redundant unchanged snapshots, guarded superseded AI run state and routed Retry through the action pipeline, normalized whitespace-only selections and hardened direct selection writeback fallback, and exposed a CodeMirror selection/formatting handle on mobile `LightCodeEditor`.",
+          "date": "2026-12-11T10:36:13.000Z",
+          "commit": "d66f2473d7cbe8ee2532fa3f1177574d1a74520e",
+          "pr": null
+        },
+        {
+          "id": "scheduler-boot-recovery-atomicity",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Hardened built-in task scheduler boot recovery: stale-execution cleanup now runs inside a single read-write transaction with conditional status checks so concurrent completions cannot be overwritten back to `cancelled`, transient DB errors during boot recovery are retried boundedly on subsequent periodic checks without interrupting post-boot runs, and claimed task slots keep their durable pending entry until immediately before executor dispatch so crashes before execution still recover cleanly.",
+          "date": "2026-12-11T10:17:51.000Z",
+          "commit": "a589acdaa78b074392bca9fe4cca6a7fa83136db",
+          "pr": null
+        },
+        {
+          "id": "workspace-runtime-agent-bundle",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Self-hosted workspace runtimes can now run agents: a compose overlay and a Kubernetes patch stage the deployment's agent bundle into the runtime. A runtime without the agent's command now refuses it before starting, with a message pointing at the bundle, instead of a bare ENOENT, and its health check reports which bundle and commands it has.",
+          "date": "2026-12-11T10:13:25.000Z",
+          "commit": "61002e6e9673edd83c041b37fa985671b1ed5d32",
+          "pr": null
+        },
+        {
+          "id": "autostart-service-reliability",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Hardened standalone Host service lifecycle and readiness reporting: Linux and macOS uninstall now refuse to remove a service definition when the service manager cannot confirm the service is stopped, failed service reinstalls roll back `install/current` and restore the previous service definition and running process, and safe-boot mode with held replays is surfaced in `cognia-server service status` and the Devices Host installer instead of flattening to plain \"ready\".",
+          "date": "2026-12-11T10:06:46.000Z",
+          "commit": "1d58cda18f14345b561cc337a1c9e93bf6c1fd87",
+          "pr": null
+        },
+        {
+          "id": "sandbox-root-disk-cap",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Project containers on Docker now get their size class's root disk limit where the host's storage driver can enforce it (overlay2 on xfs with project quotas, btrfs, zfs). The sandbox details say whether the limit is enforced, so a host on Docker's default containerd image store, which ignores the limit, no longer looks capped. Workspace capacity is shown for reference.",
+          "date": "2026-12-11T09:31:29.000Z",
+          "commit": "fd73310a86891be70af338d2604c0b7f61a58f3d",
+          "pr": null
+        },
+        {
+          "id": "task-shell-cpu-budget-host-converted",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "A container shell command's CPU-time budget now holds on multi-core containers: the Host turns it into a wall-clock deadline based on the container's CPU quota, so the command can no longer use several times its budget, and the receipt reports the budget it was held to.",
+          "date": "2026-12-11T08:04:44.000Z",
+          "commit": "88232cd8d06d07e7d295214eb145d0a6409a92e1",
+          "pr": null
+        },
+        {
+          "id": "task-shell-memory-ceiling-host-attested",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Container shell commands with a memory limit no longer fail for lack of proof: the Host now checks the limit against the size class it started the project container with, refuses it only when that class allows more, and the command's receipt reports the container's real memory ceiling.",
+          "date": "2026-12-11T06:52:52.000Z",
+          "commit": "05ae75593d80077aeb5d1db45524c4086454ecbc",
+          "pr": null
+        },
+        {
+          "id": "task-shell-remote-refused-at-placement",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "A built-in agent's container shell now refuses a project that would run on a remote sandbox provider when it is placed, with a message naming the provider, instead of failing on the first command.",
+          "date": "2026-12-11T06:25:36.000Z",
+          "commit": "8c079a14d14358860ca2e4fe564fd8de9cd82c17",
+          "pr": null
+        },
+        {
+          "id": "plugin-cli-release-contract",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Align the Rust plugin-author CLI (`cognia`) release contract between `.github/workflows/release.yml` and `src-tauri/src/cli_bridge/download.rs` by building and publishing all 5 prebuilt target tarballs plus `checksums.txt`, and rejecting unshipped platforms with clear build-from-source guidance (R01).",
+          "date": "2026-12-11T05:24:34.000Z",
+          "commit": "a74192a133e2746e98a18a1990eba5e596cc3f7d",
+          "pr": null
+        },
+        {
+          "id": "android-update-reconcile-and-host-mode-rollback",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Reconcile Android `awaiting-restart` update rows against live Play Core version/build state during boot restore and manual update checks (P03), and serialize/compensate desktop `setHostMode(true)` so OS autostart or close-behavior refusal rolls back `host_mode_set` and keeps the switch off (P04).",
+          "date": "2026-12-11T05:22:17.000Z",
+          "commit": "3da331261b8180003205e14e42207ce1aa4fdb0d",
+          "pr": null
+        },
+        {
+          "id": "import-merge-provider-conflicts-and-a11y",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Mark chat-export imported messages as source-owned and recognize legacy deterministic chat-export ids so `\"overwrite\"` re-imports prune stale branch replies and search text (D01), detect all built-in provider field differences and enforce bucket-scoped Skip/Merge at apply time (D02), and render the ChatGPT/Claude/Gemini import cards as keyboard-accessible native `<button>` elements (U03).",
+          "date": "2026-12-11T05:19:00.000Z",
+          "commit": "484ac258cd6d9ce9c9bd3a3a7bf4130a8edd87ad",
+          "pr": null
+        },
+        {
+          "id": "standalone-share-target-and-android-coldstart",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Persist standalone Android and standalone PWA text shares directly as idempotent local conversation messages instead of enqueuing into the unconsumed Host outbound queue (P01), and persist optional title/text/url metadata in Android's `CogniaShareIntakeStore` manifest so launcher cold-start recovery preserves them alongside shared files (P02).",
+          "date": "2026-12-11T05:14:30.000Z",
+          "commit": "ee5c42e87a459477866940664108183448857be1",
+          "pr": null
+        },
+        {
+          "id": "paired-workspace-host-registration",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Complete paired workspace creation by registering newly created Host directories via `project_mutate` (idempotent by root path) and gating paired creation on `project_mutate` capability before running `mkdir` so restricted devices and older Hosts never create orphan directories (C05).",
+          "date": "2026-12-11T05:08:21.000Z",
+          "commit": "17ede180221e1ca76c962b9c0a665f525a2df6c3",
+          "pr": null
+        },
+        {
+          "id": "onboarding-handoff-and-partial-failures",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Release `OnboardingGate` when a verifiable first-run starter-card handoff is pending so new users enter the created session and send their first prompt (C01), and surface partial/total config migration and history import failures with targeted retry in both Express and Custom onboarding setup (C03).",
+          "date": "2026-12-11T05:05:17.000Z",
+          "commit": "353455012e5eb9446b11924e20163ce754949038",
+          "pr": null
+        },
+        {
+          "id": "plugin-registry-sync-cas-and-parity",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Fix plugin registry sync writeback race and update-badge mismatches (M03): write projection fields via version-checked Dexie transactions (`patchPluginManifestProjection` / `appendPluginManifestWarning`) so stale syncs cannot overwrite newer manifests, and delegate badge checks to canonical `PluginUpdater` for ADR-0209 origin, semver, prerelease, and Open VSX parity.",
+          "date": "2026-12-11T05:00:11.000Z",
+          "commit": "8428d5007daf7c7a74fd729c52d069c8385239ff",
+          "pr": null
+        },
+        {
+          "id": "mcp-sync-ownership-and-cas",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Restrict MCP agent config `managedNames` and tombstones to namespaces actually projected to each target agent, reject unsupported Codex/Claude Desktop transports before mutating existing files (M01), and add transactional generation/lease CAS guards to `drainMcpSyncJobs` so stale syncs cannot overwrite newer edits or tombstones (M02).",
+          "date": "2026-12-11T04:56:53.000Z",
+          "commit": "01de13cdd4dee7bd5221b7477a70a267ee6bf24a",
+          "pr": null
+        },
+        {
+          "id": "global-search-safety-and-a11y",
+          "bump": "patch",
+          "packages": [
+            "cognia-next"
+          ],
+          "summary": "Require shared target-pinned confirmation for global search clear-conversation and exclude it from recents (C02), navigate home when selecting a Team from another route (C04), invalidate stale search results during debounce/loading/errors (U01), and restore `Tab`/`Shift+Tab` keyboard focus traversal across global search dialog controls (U02).",
+          "date": "2026-12-11T04:51:56.000Z",
+          "commit": "b5b8074aa6d3f023f0ca222fdd4a26b6ee9cba01",
+          "pr": null
+        }
+      ]
+    },
+    {
+      "key": "2026-11",
+      "count": 513,
+      "chunkUrl": "/data/changelog/months/2026-11.json",
+      "initialEntries": []
+    },
+    {
+      "key": "2026-10",
+      "count": 508,
+      "chunkUrl": "/data/changelog/months/2026-10.json",
+      "initialEntries": []
+    },
+    {
+      "key": "2026-09",
+      "count": 628,
+      "chunkUrl": "/data/changelog/months/2026-09.json",
+      "initialEntries": []
+    },
+    {
+      "key": "2026-08",
+      "count": 550,
+      "chunkUrl": "/data/changelog/months/2026-08.json",
+      "initialEntries": []
+    },
+    {
+      "key": "2026-07",
+      "count": 348,
+      "chunkUrl": "/data/changelog/months/2026-07.json",
+      "initialEntries": []
+    },
+    {
+      "key": "undated",
+      "count": 25,
+      "chunkUrl": "/data/changelog/months/undated.json",
+      "initialEntries": []
+    }
+  ]
+}

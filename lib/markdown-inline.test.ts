@@ -54,6 +54,19 @@ describe("parseInline", () => {
     ])
   })
 
+  it("parses safe HTTP(S) and relative links while rejecting unsafe schemes (W06)", () => {
+    expect(parseInline("See [Cognia](https://cognia.cn) and [docs](/docs).")).toEqual([
+      { kind: "text", text: "See " },
+      { kind: "link", href: "https://cognia.cn", children: [{ kind: "text", text: "Cognia" }] },
+      { kind: "text", text: " and " },
+      { kind: "link", href: "/docs", children: [{ kind: "text", text: "docs" }] },
+      { kind: "text", text: "." },
+    ])
+    expect(parseInline("[bad](javascript:alert(1))")).toEqual([
+      { kind: "text", text: "[bad](javascript:alert(1))" },
+    ])
+  })
+
   it("renders anything it does not know as text, including HTML", () => {
     expect(plainText(parseInline("keeps <details> closed [link](x)"))).toBe(
       "keeps <details> closed [link](x)"
@@ -62,6 +75,30 @@ describe("parseInline", () => {
 })
 
 describe("parseBlocks", () => {
+  it("parses headings, blockquotes, ordered lists, and fenced code blocks (W06)", () => {
+    const src = [
+      "## Release Highlights",
+      "",
+      "> Important note",
+      "",
+      "1. First step",
+      "2. Second step",
+      "",
+      "```ts",
+      "const ok = true",
+      "```",
+    ].join("\n")
+    expect(parseBlocks(src)).toEqual([
+      { kind: "heading", level: 2, children: [{ kind: "text", text: "Release Highlights" }] },
+      { kind: "blockquote", children: [{ kind: "text", text: "Important note" }] },
+      {
+        kind: "list",
+        ordered: true,
+        items: [[{ kind: "text", text: "First step" }], [{ kind: "text", text: "Second step" }]],
+      },
+      { kind: "codeBlock", language: "ts", code: "const ok = true" },
+    ])
+  })
   it("splits paragraphs on blank lines and joins wrapped lines", () => {
     expect(parseBlocks("One line\nstill one.\n\nTwo.")).toEqual([
       { kind: "paragraph", children: [{ kind: "text", text: "One line still one." }] },

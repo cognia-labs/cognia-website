@@ -1,11 +1,27 @@
+import Link from "next/link"
+import changelogManifestData from "@web/content/generated/changelog-manifest.json"
 import { Section } from "@web/components/section"
 import { SiteShell, evidence } from "@web/components/site-shell"
 import { format, getCopy } from "@web/content"
-import type { Bump } from "@web/lib/evidence"
-import { bumpCounts, formatDate, formatMonth, groupChangelog, monthAnchor } from "@web/lib/evidence"
+import { publishedDisplayReleases } from "@web/lib/changelog-releases"
+import type { Bump, ChangesetEntry } from "@web/lib/evidence"
+import {
+  CHANGELOG_PAGE_SIZE,
+  bumpCounts,
+  formatDate,
+  formatMonth,
+  groupChangelog,
+  monthAnchor,
+  reconcileUnreleasedChangesets,
+  sourceFreshness,
+} from "@web/lib/evidence"
 import type { Locale } from "@web/lib/locale"
+import { localePath } from "@web/lib/locale"
+import { parseBlocks } from "@web/lib/markdown-inline"
 import { docsUrl } from "@web/lib/site"
-import { ChangelogMonth } from "./changelog-month"
+import { ChangelogMarkdown } from "./changelog-markdown"
+import { ChangelogMonth, type LazyMonthMeta } from "./changelog-month"
+import { ChangelogSearch } from "./changelog-search"
 import { PageHeader } from "./page-header"
 
 const BUMP_ORDER: Bump[] = ["major", "minor", "patch"]
@@ -16,28 +32,51 @@ const BUMP_FILL: Record<Bump, string> = {
   patch: "bg-hairline-strong",
 }
 
+interface ChangelogManifest {
+  schemaVersion: number
+  totalEntries: number
+  bumpCounts: Record<Bump, number>
+  packages: string[]
+  months: LazyMonthMeta[]
+}
+
+const staticManifest = changelogManifestData as ChangelogManifest
+
 /**
- * `/changelog`.
+ * `/changelog` and `/zh/changelog`.
  *
- * Generated from the repository, not remembered afterwards: unreleased entries
- * come from the changeset files (each written at the moment its change was
- * made) grouped by the month they landed, and released versions come from the
- * published release notes, which carry the same aggregated text.
- *
- * With no tagged release the page shows only the unreleased feed, and says so.
- * The repo's `CHANGELOG.md` is a stale scaffold and rendering it would put an
- * inaccurate history on a page whose whole value is accuracy.
- *
- * The feed is a column of month disclosures beside a sticky index: how the
- * pending changes divide across the three bump levels, and a link to each
- * month. Both were declared in the copy long before anything rendered them.
+ * Keeps initial HTML and RSC payloads small (P01) by reading the compact
+ * `changelog-manifest.json` (which carries only the newest month's first page)
+ * while loading older month chunks and the search index on demand from
+ * `/data/changelog/`.
  */
 export function ChangelogPage({ locale }: { locale: Locale }) {
   const copy = getCopy(locale)
-  const groups = groupChangelog(evidence.changesets)
-  const released = evidence.releases.filter((release) => !release.prerelease)
-  const counts = bumpCounts(evidence.changesets)
-  const total = evidence.changesets.length
+  const released = publishedDisplayReleases(evidence, locale)
+  const releasesStatus = sourceFreshness(evidence, "releases")
+
+  // Use the prebuilt compact manifest when evidence matches it (production/default),
+  // falling back to reconciling `evidence.changesets` dynamically when tests mock evidence.
+  const reconciledFallback = reconcileUnreleasedChangesets(
+    evidence.changesets,
+    evidence.releases,
+    evidence.curatedReleaseNotes
+  )
+  const useManifest = staticManifest.totalEntries === reconciledFallback.length
+  const total = useManifest ? staticManifest.totalEntries : reconciledFallback.length
+  const counts = useManifest ? staticManifest.bumpCounts : bumpCounts(reconciledFallback)
+  const packages = useManifest ? staticManifest.packages : []
+  const months: LazyMonthMeta[] = useManifest
+    ? staticManifest.months
+    : groupChangelog(reconciledFallback).map((group, index) => ({
+        key: group.key,
+        count: group.entries.length,
+        chunkUrl: `/data/changelog/months/${group.key}.json`,
+        initialEntries:
+          index === 0 ? group.entries.slice(0, CHANGELOG_PAGE_SIZE) : ([] as ChangesetEntry[]),
+      }))
+
+  const rssHref = locale === "zh" ? "/zh/changelog/rss.xml" : "/changelog/rss.xml"
 
   return (
     <SiteShell locale={locale} route="/changelog">
@@ -50,20 +89,69 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
 
       {released.length > 0 ? (
         <Section tone="paper" density="tight">
-          <h2 className="font-mono text-xs uppercase tracking-widest text-muted">
-            {copy.changelog.releasedTitle}
-          </h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <h2 className="font-mono text-xs uppercase tracking-widest text-muted">
+              {copy.changelog.releasedTitle}
+            </h2>
+            {releasesStatus.date ? (
+              <p className="font-mono text-xs text-muted">
+                {releasesStatus.stale
+                  ? format(copy.changelog.releasesStaleNotice, {
+                      date: formatDate(releasesStatus.date),
+                    })
+                  : format(copy.changelog.releasesFreshLabel, {
+                      date: formatDate(releasesStatus.date),
+                    })}
+              </p>
+            ) : null}
+          </div>
           <ol className="mt-8 flex flex-col gap-px bg-hairline">
             {released.map((release) => (
               <li key={release.tagName} className="bg-paper py-8">
-                <div className="flex flex-wrap items-baseline gap-4">
-                  <h3 className="text-2xl font-medium tracking-tight text-ink">{release.name}</h3>
-                  <p className="font-mono text-xs text-muted">{formatDate(release.publishedAt)}</p>
+                <div className="flex flex-wrap items-baseline justify-between gap-4">
+                  <div className="flex flex-wrap items-baseline gap-4">
+                    <h3 className="text-2xl font-medium tracking-tight text-ink">
+                      <Link
+                        href={localePath(
+                          locale,
+                          `/changelog/${encodeURIComponent(release.tagName)}`
+                        )}
+                        className="hover:underline"
+                      >
+                        {release.name}
+                      </Link>
+                    </h3>
+                    <p className="font-mono text-xs text-muted">
+                      {formatDate(release.publishedAt)}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-4 font-mono text-xs">
+                    <Link
+                      href={localePath(locale, `/changelog/${encodeURIComponent(release.tagName)}`)}
+                      className="text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink"
+                    >
+                      {copy.changelog.viewReleasePage}
+                    </Link>
+                    <a
+                      href={release.htmlUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="text-muted underline decoration-hairline-strong underline-offset-4 hover:text-ink"
+                    >
+                      {copy.changelog.viewOnGithub}
+                    </a>
+                  </div>
                 </div>
                 {release.body ? (
-                  <p className="mt-4 max-w-3xl whitespace-pre-line leading-relaxed text-muted">
-                    {release.body}
-                  </p>
+                  <div
+                    lang={release.englishFallbackOnZh ? "en" : undefined}
+                    className="mt-4 max-w-3xl"
+                  >
+                    <ChangelogMarkdown
+                      blocks={parseBlocks(release.body)}
+                      className="text-sm md:text-base"
+                    />
+                  </div>
                 ) : null}
               </li>
             ))}
@@ -78,22 +166,48 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
               <h2 className="font-mono text-xs uppercase tracking-widest text-muted">
                 {copy.changelog.unreleasedTitle}
               </h2>
-              <p className="font-mono text-xs text-muted">
-                {format(copy.changelog.entryCount, { count: total })}
-              </p>
+              <div className="flex items-center gap-4 font-mono text-xs text-muted">
+                <span>{format(copy.changelog.entryCount, { count: total })}</span>
+                <a
+                  href={rssHref}
+                  className="text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink"
+                >
+                  {copy.changelog.rssLabel}
+                </a>
+              </div>
             </div>
             <p className="mt-6 max-w-2xl text-sm leading-relaxed text-muted">
-              {copy.changelog.unreleasedNote}
+              {released.length > 0
+                ? copy.changelog.unreleasedNotePostRelease
+                : copy.changelog.unreleasedNote}
             </p>
 
-            {groups.length === 0 ? (
+            {locale === "zh" ? (
+              <p className="mt-3 max-w-2xl font-mono text-xs text-muted">
+                {copy.changelog.englishOnlyNotice}
+              </p>
+            ) : null}
+
+            {releasesStatus.stale && releasesStatus.date && released.length === 0 ? (
+              <p className="mt-3 max-w-2xl font-mono text-xs text-muted">
+                {format(copy.changelog.releasesStaleNotice, {
+                  date: formatDate(releasesStatus.date),
+                })}
+              </p>
+            ) : null}
+
+            {months.length > 0 ? (
+              <ChangelogSearch packages={packages} copy={copy.changelog} />
+            ) : null}
+
+            {months.length === 0 ? (
               <p className="mt-12 text-muted">{copy.changelog.emptyState}</p>
             ) : (
-              <div className="mt-12 flex flex-col gap-12">
-                {groups.map((group, index) => (
+              <div className="mt-10 flex flex-col gap-12">
+                {months.map((month, index) => (
                   <ChangelogMonth
-                    key={group.key}
-                    group={group}
+                    key={month.key}
+                    month={month}
                     copy={copy.changelog}
                     locale={locale}
                     defaultOpen={index === 0}
@@ -103,14 +217,11 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
             )}
           </div>
 
-          {groups.length > 0 ? (
+          {months.length > 0 ? (
             <aside className="mt-12 lg:mt-0 lg:self-start lg:sticky lg:top-24">
               <p className="font-mono text-xs uppercase tracking-widest text-muted">
                 {copy.changelog.distributionLabel}
               </p>
-              {/* The three-segment bar. A segment's width is its share, and the
-               * count beside the label carries the number, so nothing rests on
-               * the fill colour alone. */}
               <div
                 role="img"
                 aria-label={BUMP_ORDER.map(
@@ -147,15 +258,15 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
                   {copy.changelog.monthIndexLabel}
                 </p>
                 <ul className="mt-4 flex flex-col gap-px bg-hairline">
-                  {groups.map((group) => (
-                    <li key={group.key} className="bg-paper">
+                  {months.map((month) => (
+                    <li key={month.key} className="bg-paper">
                       <a
-                        href={`#${monthAnchor(group.key)}`}
+                        href={`#${monthAnchor(month.key)}`}
                         className="trace flex items-baseline justify-between gap-3 py-2.5 text-sm text-ink transition-colors hover:text-muted"
                       >
-                        {formatMonth(group.key, locale)}
+                        {formatMonth(month.key, locale)}
                         <span className="font-mono text-xs tabular-nums text-muted">
-                          {group.entries.length}
+                          {month.count}
                         </span>
                       </a>
                     </li>

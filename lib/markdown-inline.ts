@@ -1,16 +1,12 @@
 /**
- * The subset of Markdown a changeset summary uses, parsed to a small tree.
+ * Safe, dependency-free Markdown parser for both published release notes and
+ * commit-time changeset summaries (W06).
  *
- * Changeset bodies are written by hand at commit time in the flavour GitHub
- * renders: paragraphs, `- ` bullets, `**strong**`, `_emphasis_` or
- * `*emphasis*`, and `` `code` ``. The changelog page used to print them raw,
- * so every entry carried literal asterisks and underscores. A full Markdown
- * pipeline would be a second parser for a fixed, known input, and would also
- * have to be told what to refuse. This one refuses everything it does not
- * know by rendering it as text, which is what a static brochure wants.
- *
- * Pure and dependency-free so it can be unit-tested without a DOM, and so the
- * renderer that turns the tree into elements stays trivial.
+ * Supports headings (`#`–`######`), paragraphs, unordered and ordered lists,
+ * fenced code blocks (```` ``` ````), blockquotes (`>`), inline `**strong**`,
+ * `_em_` / `*em*`, `` `code` ``, and safe Markdown links (`https://`, `http://`,
+ * or site-relative `/...`). Any unknown HTML or unsafe scheme (`javascript:`,
+ * `data:`) stays literal text.
  */
 
 export type InlineNode =
@@ -18,11 +14,29 @@ export type InlineNode =
   | { kind: "strong"; children: InlineNode[] }
   | { kind: "em"; children: InlineNode[] }
   | { kind: "code"; text: string }
+  | { kind: "link"; href: string; children: InlineNode[] }
 
 export type BlockNode =
-  { kind: "paragraph"; children: InlineNode[] } | { kind: "list"; items: InlineNode[][] }
+  | { kind: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; children: InlineNode[] }
+  | { kind: "paragraph"; children: InlineNode[] }
+  | { kind: "list"; ordered?: boolean; items: InlineNode[][] }
+  | { kind: "codeBlock"; language?: string; code: string }
+  | { kind: "blockquote"; children: InlineNode[] }
 
-/** `**strong**`, `_em_`, `*em*` and `` `code` ``, left to right, unnested code. */
+export function isSafeHref(raw: string): boolean {
+  const href = raw.trim()
+  if (!href) return false
+  if (href.startsWith("/") && !href.startsWith("//")) return true
+  if (href.startsWith("#")) return true
+  try {
+    const parsed = new URL(href)
+    return parsed.protocol === "https:" || parsed.protocol === "http:"
+  } catch {
+    return false
+  }
+}
+
+/** `**strong**`, `_em_`, `*em*`, `` `code` `` and safe `[label](url)`, left to right. */
 export function parseInline(source: string): InlineNode[] {
   const nodes: InlineNode[] = []
   let text = ""
@@ -40,6 +54,14 @@ export function parseInline(source: string): InlineNode[] {
       flush()
       nodes.push({ kind: "code", text: code[1] })
       i += code[0].length
+      continue
+    }
+
+    const link = /^\[([^\]\n]+)\]\(([^)\s]+)\)/.exec(rest)
+    if (link && isSafeHref(link[2])) {
+      flush()
+      nodes.push({ kind: "link", href: link[2].trim(), children: parseInline(link[1]) })
+      i += link[0].length
       continue
     }
 
@@ -69,47 +91,131 @@ export function parseInline(source: string): InlineNode[] {
   return nodes
 }
 
-/** Paragraphs and `- ` bullet lists, separated by blank lines or list edges. */
+/** Headings, paragraphs, fenced code blocks, blockquotes, and bullet/ordered lists. */
 export function parseBlocks(source: string): BlockNode[] {
   const blocks: BlockNode[] = []
   let paragraph: string[] = []
-  let list: string[] = []
+  let list: { ordered: boolean; items: string[] } | null = null
+  let quote: string[] = []
+  let fence: { language?: string; lines: string[] } | null = null
 
   const flushParagraph = () => {
     if (paragraph.length) {
       blocks.push({ kind: "paragraph", children: parseInline(paragraph.join(" ")) })
+      paragraph = []
     }
-    paragraph = []
   }
   const flushList = () => {
-    if (list.length) {
-      blocks.push({ kind: "list", items: list.map((item) => parseInline(item)) })
+    if (list && list.items.length) {
+      blocks.push({
+        kind: "list",
+        ...(list.ordered ? { ordered: true } : {}),
+        items: list.items.map((item) => parseInline(item)),
+      })
     }
-    list = []
+    list = null
+  }
+  const flushQuote = () => {
+    if (quote.length) {
+      blocks.push({ kind: "blockquote", children: parseInline(quote.join(" ")) })
+      quote = []
+    }
+  }
+  const flushAll = () => {
+    flushParagraph()
+    flushList()
+    flushQuote()
   }
 
   for (const raw of source.replace(/\r\n/g, "\n").split("\n")) {
-    const line = raw.trim()
-    if (!line) {
+    const trimmed = raw.trim()
+
+    if (fence) {
+      if (/^```/.test(trimmed)) {
+        blocks.push({
+          kind: "codeBlock",
+          ...(fence.language ? { language: fence.language } : {}),
+          code: fence.lines.join("\n"),
+        })
+        fence = null
+      } else {
+        fence.lines.push(raw)
+      }
+      continue
+    }
+
+    const fenceStart = /^```([A-Za-z0-9._+-]*)\s*$/.exec(trimmed)
+    if (fenceStart) {
+      flushAll()
+      fence = { language: fenceStart[1] || undefined, lines: [] }
+      continue
+    }
+
+    if (!trimmed) {
+      flushAll()
+      continue
+    }
+
+    const heading = /^(#{1,6})\s+(.*)$/.exec(trimmed)
+    if (heading) {
+      flushAll()
+      blocks.push({
+        kind: "heading",
+        level: heading[1].length as 1 | 2 | 3 | 4 | 5 | 6,
+        children: parseInline(heading[2].trim()),
+      })
+      continue
+    }
+
+    const quoteMatch = /^>\s?(.*)$/.exec(trimmed)
+    if (quoteMatch) {
       flushParagraph()
       flushList()
+      quote.push(quoteMatch[1].trim())
       continue
     }
-    const bullet = /^[-*]\s+(.*)$/.exec(line)
+
+    const bullet = /^[-*+]\s+(.*)$/.exec(trimmed)
     if (bullet) {
       flushParagraph()
-      list.push(bullet[1])
+      flushQuote()
+      if (!list || list.ordered) {
+        flushList()
+        list = { ordered: false, items: [] }
+      }
+      list.items.push(bullet[1])
       continue
     }
-    if (list.length) {
-      // A wrapped continuation of the previous bullet.
-      list[list.length - 1] += ` ${line}`
+
+    const ordered = /^\d+\.\s+(.*)$/.exec(trimmed)
+    if (ordered) {
+      flushParagraph()
+      flushQuote()
+      if (!list || !list.ordered) {
+        flushList()
+        list = { ordered: true, items: [] }
+      }
+      list.items.push(ordered[1])
       continue
     }
-    paragraph.push(line)
+
+    if (list && list.items.length > 0) {
+      list.items[list.items.length - 1] += ` ${trimmed}`
+      continue
+    }
+
+    flushQuote()
+    paragraph.push(trimmed)
   }
-  flushParagraph()
-  flushList()
+
+  if (fence) {
+    blocks.push({
+      kind: "codeBlock",
+      ...(fence.language ? { language: fence.language } : {}),
+      code: fence.lines.join("\n"),
+    })
+  }
+  flushAll()
   return blocks
 }
 
@@ -123,6 +229,7 @@ export function plainText(nodes: InlineNode[]): string {
           return node.text
         case "strong":
         case "em":
+        case "link":
           return plainText(node.children)
       }
     })

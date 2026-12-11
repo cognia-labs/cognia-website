@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { en } from "@web/content/en"
 import { zh } from "@web/content/zh"
 import type { ChangesetEntry } from "@web/lib/evidence"
@@ -15,6 +15,11 @@ function entries(count: number): ChangesetEntry[] {
 }
 
 describe("ChangelogMonth", () => {
+  afterEach(() => {
+    window.location.hash = ""
+    jest.restoreAllMocks()
+  })
+
   it("names the month and counts its entries", () => {
     render(
       <ChangelogMonth
@@ -38,27 +43,31 @@ describe("ChangelogMonth", () => {
     expect(container.querySelector(`#${monthAnchor("2026-07")}`)).toBeInTheDocument()
   })
 
-  it("opens the newest month and leaves older ones closed", () => {
+  it("opens the newest month and leaves older ones closed with zero mounted entries (P01, P02)", () => {
     const { container, rerender } = render(
       <ChangelogMonth
-        group={{ key: "2026-07", entries: entries(1) }}
+        group={{ key: "2026-07", entries: entries(3) }}
         copy={en.changelog}
         locale="en"
         defaultOpen
       />
     )
     expect(container.querySelector("details")).toHaveAttribute("open")
+    expect(screen.getAllByRole("listitem")).toHaveLength(3)
+
     rerender(
       <ChangelogMonth
-        group={{ key: "2026-06", entries: entries(1) }}
+        key="2026-06"
+        group={{ key: "2026-06", entries: entries(3) }}
         copy={en.changelog}
         locale="en"
       />
     )
     expect(container.querySelector("details")).not.toHaveAttribute("open")
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0)
   })
 
-  it("shows one page of entries and offers the rest on request", () => {
+  it("shows one page of entries, announces additions, and moves focus when button disappears (W12)", async () => {
     render(
       <ChangelogMonth
         group={{ key: "2026-07", entries: entries(PAGE_SIZE + 5) }}
@@ -70,20 +79,44 @@ describe("ChangelogMonth", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(PAGE_SIZE)
     const more = screen.getByRole("button", { name: "Show 5 more" })
     fireEvent.click(more)
-    expect(screen.getAllByRole("listitem")).toHaveLength(PAGE_SIZE + 5)
+    await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(PAGE_SIZE + 5))
     expect(screen.queryByRole("button", { name: /more/ })).toBeNull()
+    expect(screen.getByText(/Loaded 5 more entries/)).toBeInTheDocument()
+    // Focus moved to the first newly revealed entry instead of dropping to body.
+    expect(document.activeElement?.id).toBe(`entry-${PAGE_SIZE}`)
   })
 
-  it("asks for at most one page at a time", () => {
-    render(
+  it("auto-opens and fetches chunk when URL hash jumps to this month (W11, P01)", async () => {
+    const fetchMock = jest.fn(async () => ({
+      ok: true,
+      json: async () => entries(2),
+    }))
+    globalThis.fetch = fetchMock as unknown as typeof fetch
+
+    const { container } = render(
       <ChangelogMonth
-        group={{ key: "2026-07", entries: entries(PAGE_SIZE * 3) }}
+        month={{
+          key: "2026-05",
+          count: 2,
+          chunkUrl: "/data/changelog/months/2026-05.json",
+          initialEntries: [],
+        }}
         copy={en.changelog}
         locale="en"
-        defaultOpen
       />
     )
-    expect(screen.getByRole("button", { name: `Show ${PAGE_SIZE} more` })).toBeInTheDocument()
+    expect(container.querySelector("details")).not.toHaveAttribute("open")
+
+    act(() => {
+      window.location.hash = "#month-2026-05"
+      window.dispatchEvent(new HashChangeEvent("hashchange"))
+    })
+
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith("/data/changelog/months/2026-05.json")
+    )
+    await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(2))
+    expect(container.querySelector("details")).toHaveAttribute("open")
   })
 
   it("localises the month and the count", () => {

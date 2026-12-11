@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Cognia 变更日志</title>
+    <link>https://cognia.cn/zh/changelog</link>
+    <atom:link href="https://cognia.cn/zh/changelog/rss.xml" rel="self" type="application/rss+xml" />
+    <description>Cognia 正式版本发布说明与最新开发变更。</description>
+    <language>zh-CN</language>
+    <item>
+      <title>[minor] changelog-pipeline-and-updates-hardening</title>
+      <link>https://cognia.cn/zh/changelog#entry-changelog-pipeline-and-updates-hardening</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-changelog-pipeline-and-updates-hardening</guid>
+      <pubDate>Fri, 11 Dec 2026 15:36:22 GMT</pubDate>
+      <description>Fix Changesets workspace package validation, add curated bilingual release notes with GitHub/Tauri/catalog/store verification gates, sync Cargo.lock in version:sync, unify desktop and Android Play update-note matching and SemVer 2.0.0 prerelease ordering, unblock catalog-independent update checks, and upgrade About and Update Center release notes with UTC locale dates and post-upgrade What&apos;s New…</description>
+    </item>
+    <item>
+      <title>[patch] fix-agent-session-portability</title>
+      <link>https://cognia.cn/zh/changelog#entry-fix-agent-session-portability</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-fix-agent-session-portability</guid>
+      <pubDate>Fri, 11 Dec 2026 15:35:35 GMT</pubDate>
+      <description>Fix external-agent session import/export integrity, native resume, Live Sync lifecycle, CLI canonical round-trip fidelity, and large-history performance bottlenecks (A01–A12, A14, A16, A18, A19, A21–A30).</description>
+    </item>
+    <item>
+      <title>[patch] desktop-hosting-readiness-and-autostart-diagnostics</title>
+      <link>https://cognia.cn/zh/changelog#entry-desktop-hosting-readiness-and-autostart-diagnostics</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-desktop-hosting-readiness-and-autostart-diagnostics</guid>
+      <pubDate>Fri, 11 Dec 2026 13:45:12 GMT</pubDate>
+      <description>Surfaced desktop Host readiness blockers (locked local account, uninitialized scheduler, recovery safe mode, and OS sleep-prevention failures) in Desktop preferences, Connectivity overview, and the lock screen; added login-item effective status diagnostics and last verified login-launch receipts; and added a two-phase native liveness probe so hidden Host WebViews recover from main-thread hangs wi…</description>
+    </item>
+    <item>
+      <title>[patch] fix-sharing-writing-audit</title>
+      <link>https://cognia.cn/zh/changelog#entry-fix-sharing-writing-audit</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-fix-sharing-writing-audit</guid>
+      <pubDate>Fri, 11 Dec 2026 10:36:13 GMT</pubDate>
+      <description>Fixed public share link and Canvas writing/collaboration reliability gaps from the sharing &amp; writing audit: - Share links (S02, S03, S04, S05, A05): Added authorized privacy-projected quote-card sharing with Host projection proof (buildQuoteCardShare), surfaced unavailable-media notices on direct link creation, matched multi-conversation sessionIds when revoking links on conversation deletion, wi…</description>
+    </item>
+    <item>
+      <title>[patch] scheduler-boot-recovery-atomicity</title>
+      <link>https://cognia.cn/zh/changelog#entry-scheduler-boot-recovery-atomicity</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-scheduler-boot-recovery-atomicity</guid>
+      <pubDate>Fri, 11 Dec 2026 10:17:51 GMT</pubDate>
+      <description>Hardened built-in task scheduler boot recovery: stale-execution cleanup now runs inside a single read-write transaction with conditional status checks so concurrent completions cannot be overwritten back to cancelled, transient DB errors during boot recovery are retried boundedly on subsequent periodic checks without interrupting post-boot runs, and claimed task slots keep their durable pending e…</description>
+    </item>
+    <item>
+      <title>[patch] workspace-runtime-agent-bundle</title>
+      <link>https://cognia.cn/zh/changelog#entry-workspace-runtime-agent-bundle</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-workspace-runtime-agent-bundle</guid>
+      <pubDate>Fri, 11 Dec 2026 10:13:25 GMT</pubDate>
+      <description>Self-hosted workspace runtimes can now run agents: a compose overlay and a Kubernetes patch stage the deployment&apos;s agent bundle into the runtime. A runtime without the agent&apos;s command now refuses it before starting, with a message pointing at the bundle, instead of a bare ENOENT, and its health check reports which bundle and commands it has.</description>
+    </item>
+    <item>
+      <title>[patch] autostart-service-reliability</title>
+      <link>https://cognia.cn/zh/changelog#entry-autostart-service-reliability</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-autostart-service-reliability</guid>
+      <pubDate>Fri, 11 Dec 2026 10:06:46 GMT</pubDate>
+      <description>Hardened standalone Host service lifecycle and readiness reporting: Linux and macOS uninstall now refuse to remove a service definition when the service manager cannot confirm the service is stopped, failed service reinstalls roll back install/current and restore the previous service definition and running process, and safe-boot mode with held replays is surfaced in cognia-server service status a…</description>
+    </item>
+    <item>
+      <title>[patch] sandbox-root-disk-cap</title>
+      <link>https://cognia.cn/zh/changelog#entry-sandbox-root-disk-cap</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-sandbox-root-disk-cap</guid>
+      <pubDate>Fri, 11 Dec 2026 09:31:29 GMT</pubDate>
+      <description>Project containers on Docker now get their size class&apos;s root disk limit where the host&apos;s storage driver can enforce it (overlay2 on xfs with project quotas, btrfs, zfs). The sandbox details say whether the limit is enforced, so a host on Docker&apos;s default containerd image store, which ignores the limit, no longer looks capped. Workspace capacity is shown for reference.</description>
+    </item>
+    <item>
+      <title>[patch] task-shell-cpu-budget-host-converted</title>
+      <link>https://cognia.cn/zh/changelog#entry-task-shell-cpu-budget-host-converted</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-task-shell-cpu-budget-host-converted</guid>
+      <pubDate>Fri, 11 Dec 2026 08:04:44 GMT</pubDate>
+      <description>A container shell command&apos;s CPU-time budget now holds on multi-core containers: the Host turns it into a wall-clock deadline based on the container&apos;s CPU quota, so the command can no longer use several times its budget, and the receipt reports the budget it was held to.</description>
+    </item>
+    <item>
+      <title>[patch] task-shell-memory-ceiling-host-attested</title>
+      <link>https://cognia.cn/zh/changelog#entry-task-shell-memory-ceiling-host-attested</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-task-shell-memory-ceiling-host-attested</guid>
+      <pubDate>Fri, 11 Dec 2026 06:52:52 GMT</pubDate>
+      <description>Container shell commands with a memory limit no longer fail for lack of proof: the Host now checks the limit against the size class it started the project container with, refuses it only when that class allows more, and the command&apos;s receipt reports the container&apos;s real memory ceiling.</description>
+    </item>
+    <item>
+      <title>[patch] task-shell-remote-refused-at-placement</title>
+      <link>https://cognia.cn/zh/changelog#entry-task-shell-remote-refused-at-placement</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-task-shell-remote-refused-at-placement</guid>
+      <pubDate>Fri, 11 Dec 2026 06:25:36 GMT</pubDate>
+      <description>A built-in agent&apos;s container shell now refuses a project that would run on a remote sandbox provider when it is placed, with a message naming the provider, instead of failing on the first command.</description>
+    </item>
+    <item>
+      <title>[patch] plugin-cli-release-contract</title>
+      <link>https://cognia.cn/zh/changelog#entry-plugin-cli-release-contract</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-plugin-cli-release-contract</guid>
+      <pubDate>Fri, 11 Dec 2026 05:24:34 GMT</pubDate>
+      <description>Align the Rust plugin-author CLI (cognia) release contract between .github/workflows/release.yml and src-tauri/src/clibridge/download.rs by building and publishing all 5 prebuilt target tarballs plus checksums.txt, and rejecting unshipped platforms with clear build-from-source guidance (R01).</description>
+    </item>
+    <item>
+      <title>[patch] android-update-reconcile-and-host-mode-rollback</title>
+      <link>https://cognia.cn/zh/changelog#entry-android-update-reconcile-and-host-mode-rollback</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-android-update-reconcile-and-host-mode-rollback</guid>
+      <pubDate>Fri, 11 Dec 2026 05:22:17 GMT</pubDate>
+      <description>Reconcile Android awaiting-restart update rows against live Play Core version/build state during boot restore and manual update checks (P03), and serialize/compensate desktop setHostMode(true) so OS autostart or close-behavior refusal rolls back hostmodeset and keeps the switch off (P04).</description>
+    </item>
+    <item>
+      <title>[patch] import-merge-provider-conflicts-and-a11y</title>
+      <link>https://cognia.cn/zh/changelog#entry-import-merge-provider-conflicts-and-a11y</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-import-merge-provider-conflicts-and-a11y</guid>
+      <pubDate>Fri, 11 Dec 2026 05:19:00 GMT</pubDate>
+      <description>Mark chat-export imported messages as source-owned and recognize legacy deterministic chat-export ids so &quot;overwrite&quot; re-imports prune stale branch replies and search text (D01), detect all built-in provider field differences and enforce bucket-scoped Skip/Merge at apply time (D02), and render the ChatGPT/Claude/Gemini import cards as keyboard-accessible native &lt;button elements (U03).</description>
+    </item>
+    <item>
+      <title>[patch] standalone-share-target-and-android-coldstart</title>
+      <link>https://cognia.cn/zh/changelog#entry-standalone-share-target-and-android-coldstart</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-standalone-share-target-and-android-coldstart</guid>
+      <pubDate>Fri, 11 Dec 2026 05:14:30 GMT</pubDate>
+      <description>Persist standalone Android and standalone PWA text shares directly as idempotent local conversation messages instead of enqueuing into the unconsumed Host outbound queue (P01), and persist optional title/text/url metadata in Android&apos;s CogniaShareIntakeStore manifest so launcher cold-start recovery preserves them alongside shared files (P02).</description>
+    </item>
+    <item>
+      <title>[patch] paired-workspace-host-registration</title>
+      <link>https://cognia.cn/zh/changelog#entry-paired-workspace-host-registration</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-paired-workspace-host-registration</guid>
+      <pubDate>Fri, 11 Dec 2026 05:08:21 GMT</pubDate>
+      <description>Complete paired workspace creation by registering newly created Host directories via projectmutate (idempotent by root path) and gating paired creation on projectmutate capability before running mkdir so restricted devices and older Hosts never create orphan directories (C05).</description>
+    </item>
+    <item>
+      <title>[patch] onboarding-handoff-and-partial-failures</title>
+      <link>https://cognia.cn/zh/changelog#entry-onboarding-handoff-and-partial-failures</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-onboarding-handoff-and-partial-failures</guid>
+      <pubDate>Fri, 11 Dec 2026 05:05:17 GMT</pubDate>
+      <description>Release OnboardingGate when a verifiable first-run starter-card handoff is pending so new users enter the created session and send their first prompt (C01), and surface partial/total config migration and history import failures with targeted retry in both Express and Custom onboarding setup (C03).</description>
+    </item>
+    <item>
+      <title>[patch] plugin-registry-sync-cas-and-parity</title>
+      <link>https://cognia.cn/zh/changelog#entry-plugin-registry-sync-cas-and-parity</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-plugin-registry-sync-cas-and-parity</guid>
+      <pubDate>Fri, 11 Dec 2026 05:00:11 GMT</pubDate>
+      <description>Fix plugin registry sync writeback race and update-badge mismatches (M03): write projection fields via version-checked Dexie transactions (patchPluginManifestProjection / appendPluginManifestWarning) so stale syncs cannot overwrite newer manifests, and delegate badge checks to canonical PluginUpdater for ADR-0209 origin, semver, prerelease, and Open VSX parity.</description>
+    </item>
+    <item>
+      <title>[patch] mcp-sync-ownership-and-cas</title>
+      <link>https://cognia.cn/zh/changelog#entry-mcp-sync-ownership-and-cas</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-mcp-sync-ownership-and-cas</guid>
+      <pubDate>Fri, 11 Dec 2026 04:56:53 GMT</pubDate>
+      <description>Restrict MCP agent config managedNames and tombstones to namespaces actually projected to each target agent, reject unsupported Codex/Claude Desktop transports before mutating existing files (M01), and add transactional generation/lease CAS guards to drainMcpSyncJobs so stale syncs cannot overwrite newer edits or tombstones (M02).</description>
+    </item>
+    <item>
+      <title>[patch] global-search-safety-and-a11y</title>
+      <link>https://cognia.cn/zh/changelog#entry-global-search-safety-and-a11y</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-global-search-safety-and-a11y</guid>
+      <pubDate>Fri, 11 Dec 2026 04:51:56 GMT</pubDate>
+      <description>Require shared target-pinned confirmation for global search clear-conversation and exclude it from recents (C02), navigate home when selecting a Team from another route (C04), invalidate stale search results during debounce/loading/errors (U01), and restore Tab/Shift+Tab keyboard focus traversal across global search dialog controls (U02).</description>
+    </item>
+    <item>
+      <title>[patch] workflow-ai-safety-fixes</title>
+      <link>https://cognia.cn/zh/changelog#entry-workflow-ai-safety-fixes</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-workflow-ai-safety-fixes</guid>
+      <pubDate>Fri, 11 Dec 2026 04:36:58 GMT</pubDate>
+      <description>Harden visual workflow AI nodes: enforce strict full-label classification with optional fallback (W01), gate cloud ai.embed requests through guardWorkflowEgress (W02), and surface errors instead of silently falling back to deterministic hash vectors when semantic embedding fails (W03).</description>
+    </item>
+    <item>
+      <title>[patch] remote-sandbox-removal-proof</title>
+      <link>https://cognia.cn/zh/changelog#entry-remote-sandbox-removal-proof</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-remote-sandbox-removal-proof</guid>
+      <pubDate>Fri, 11 Dec 2026 04:36:34 GMT</pubDate>
+      <description>Remote sandboxes: a Kubernetes instance counts as removed only once its node confirms it stopped, an idle persistent instance is never removed while a new session is attaching to it, a resized size class or remapped RuntimeClass provisions a fresh instance instead of reusing one with the old resources, and E2B builds a new template when a size class&apos;s CPU or memory changes.</description>
+    </item>
+    <item>
+      <title>[patch] workspace-runtime-lifecycle-fences</title>
+      <link>https://cognia.cn/zh/changelog#entry-workspace-runtime-lifecycle-fences</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-workspace-runtime-lifecycle-fences</guid>
+      <pubDate>Fri, 11 Dec 2026 04:18:29 GMT</pubDate>
+      <description>Workspace Runtime: a stopped Agent no longer leaves child processes running, a stop sent while an Agent is starting cancels it, a failed start no longer blocks shutdown, and concurrent Cloud Browser creates respect the session limit and finish before shutdown returns.</description>
+    </item>
+    <item>
+      <title>[patch] issue-run-stop-requested</title>
+      <link>https://cognia.cn/zh/changelog#entry-issue-run-stop-requested</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-issue-run-stop-requested</guid>
+      <pubDate>Fri, 11 Dec 2026 04:05:24 GMT</pubDate>
+      <description>Issue runs keep their run lock when a person&apos;s Cancel or a refused dispatch cannot stop the engine, retry the stop on every pass and settle only once the engine confirms it.</description>
+    </item>
+    <item>
+      <title>[patch] agent-diff-audit-fixes</title>
+      <link>https://cognia.cn/zh/changelog#entry-agent-diff-audit-fixes</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-agent-diff-audit-fixes</guid>
+      <pubDate>Thu, 10 Dec 2026 18:57:06 GMT</pubDate>
+      <description>Fix agent diff, Task Workspace ledger merge/undo, execution attribution, and dock review defects (A01–A16, F01–F05, F07, F11): preserve conflict direction and selection scope on retry, add per-file and per-hunk Apply/Revert/Reapply with origin-safe Undo checkboxes, fix 3-way text/mode merge and multi-conflict handling, include chmod-only files and missing-baseline disclosure in cumulative diffs,…</description>
+    </item>
+    <item>
+      <title>[patch] handoff-dispatch-a2a-im-audit-fixes</title>
+      <link>https://cognia.cn/zh/changelog#entry-handoff-dispatch-a2a-im-audit-fixes</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-handoff-dispatch-a2a-im-audit-fixes</guid>
+      <pubDate>Thu, 10 Dec 2026 18:26:05 GMT</pubDate>
+      <description>Fix cross-host handoff, execution control, A2A waiting/recovery, and IM task dispatch reliability issues from the adversarial review (ADV01–ADV11, plus waiting A2A job controls, Squad draft post-approval recovery, human handoff child quiescing, engine/context parity, git result return anchoring, and A2A cancel late-frame guarding).</description>
+    </item>
+    <item>
+      <title>[patch] mobile-agent-p1-audit-fixes</title>
+      <link>https://cognia.cn/zh/changelog#entry-mobile-agent-p1-audit-fixes</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-mobile-agent-p1-audit-fixes</guid>
+      <pubDate>Thu, 10 Dec 2026 18:13:06 GMT</pubDate>
+      <description>Fix mobile external-agent and execution environment P1 audit findings (F1–F4, F7–F10, F13): - Protect secret non-blocking Codex Q&amp;A inputs from falling back into plain chat messages and route paired non-blocking/blocking Codex &amp; MCP form answers over externalagentresolvedecision (answers) (F1, F7). - Propagate mobile execution placement (location, rootId, environmentId, worktreeName, Git base) th…</description>
+    </item>
+    <item>
+      <title>[patch] media-resources-agent-audit-fixes</title>
+      <link>https://cognia.cn/zh/changelog#entry-media-resources-agent-audit-fixes</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-media-resources-agent-audit-fixes</guid>
+      <pubDate>Thu, 10 Dec 2026 18:11:43 GMT</pubDate>
+      <description>Fix media resources and agent support audit issues (A01-A09, F01-F03, F05): - Preserve binary image/audio/video base64 and data URLs during Context Workbench PII redaction while still redacting text, filenames, and text-like documents (A01). - Honor video trim ranges with audio-only extraction (local ffmpeg WAV export and browser Web Audio slicing), isolate derived caches across re-trims, keep pr…</description>
+    </item>
+    <item>
+      <title>[patch] settings-telemetry-audit-fixes</title>
+      <link>https://cognia.cn/zh/changelog#entry-settings-telemetry-audit-fixes</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-settings-telemetry-audit-fixes</guid>
+      <pubDate>Thu, 10 Dec 2026 15:40:28 GMT</pubDate>
+      <description>Harden settings telemetry consent, retention, local account isolation, diagnostics, and task funnels: - Withdraw behavior telemetry immediately on Data/global resets and quick toggles without awaiting remote delivery, prevent stale Logs drafts from re-granting withdrawn consent, persist opt-in and destination switches before activating runtime collection, fail closed on transport storage write er…</description>
+    </item>
+    <item>
+      <title>[minor] router-fusion-ledger-defaults</title>
+      <link>https://cognia.cn/zh/changelog#entry-router-fusion-ledger-defaults</link>
+      <guid isPermaLink="true">https://cognia.cn/zh/changelog#entry-router-fusion-ledger-defaults</guid>
+      <pubDate>Mon, 07 Dec 2026 16:57:39 GMT</pubDate>
+      <description>Router + Fusion is on by default and ledgers Agent, workflow and utility calls; Cascade and Panel no longer need chat routing switched on, and Claude Code turns and plan quotas keep their own retries instead of being ledgered.</description>
+    </item>
+  </channel>
+</rss>
