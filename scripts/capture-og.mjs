@@ -38,6 +38,7 @@ export const OG_ROUTES = [
   { route: "/plugins", metaKey: "plugins", slug: "plugins", eyebrowKey: "plugins" },
   { route: "/trust", metaKey: "trust", slug: "trust", eyebrowKey: "trust" },
   { route: "/download", metaKey: "download", slug: "download", eyebrowKey: "download" },
+  { route: "/pets", metaKey: "pets", slug: "pets", eyebrowKey: "pets" },
   {
     route: "/use-cases/development",
     metaKey: "useCasesDevelopment",

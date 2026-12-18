@@ -31,6 +31,20 @@ test("OG slugs are unique, so no two pages overwrite each other's image", () => 
   assert.equal(new Set(slugs).size, slugs.length)
 })
 
+test("both gallery share cards exist at their declared size", async () => {
+  const { readFileSync } = await import("node:fs")
+  const manifest = JSON.parse(
+    readFileSync(new URL("../content/generated/og-images.json", import.meta.url), "utf8")
+  )
+  for (const locale of ["en", "zh"]) {
+    const path = `/og/${ogFileName("pets", locale)}`
+    assert.equal(manifest.images[`pets-${locale}`], path)
+    const png = readFileSync(new URL(`../public${path}`, import.meta.url))
+    assert.equal(png.readUInt32BE(16), 1200)
+    assert.equal(png.readUInt32BE(20), 630)
+  }
+})
+
 test("cardTitle drops the site-name suffix the browser tab needs", () => {
   assert.equal(cardTitle("Trust — Cognia"), "Trust")
 })
