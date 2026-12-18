@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { SplitReveal } from "./split-reveal"
+import { WorkspaceArt, type ChapterArt } from "./workspace-art"
 
 export type SectionTone = "paper" | "surface" | "stage"
 
@@ -104,6 +105,7 @@ export function Section({
 }
 
 interface SectionHeadingProps {
+  artwork?: ChapterArt
   eyebrow?: string
   title: string
   subtitle?: string
@@ -129,6 +131,7 @@ export function formatIndex(index: number): string {
  * label rather than as prose.
  */
 export function SectionHeading({
+  artwork,
   eyebrow,
   title,
   subtitle,
@@ -138,7 +141,7 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   const onStage = tone === "stage"
   const mutedText = onStage ? "text-on-stage-muted" : "text-muted"
-  return (
+  const heading = (
     <div className={`max-w-3xl ${className ?? ""}`}>
       {eyebrow ? (
         <p
@@ -173,6 +176,13 @@ export function SectionHeading({
           {subtitle}
         </p>
       ) : null}
+    </div>
+  )
+  if (!artwork) return heading
+  return (
+    <div className="chapter-heading">
+      {heading}
+      <WorkspaceArt scene={artwork} className="chapter-art" />
     </div>
   )
 }

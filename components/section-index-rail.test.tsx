@@ -30,14 +30,17 @@ describe("SectionIndexRail", () => {
     expect(screen.getByRole("link", { name: "Trust" })).not.toHaveAttribute("aria-current")
   })
 
-  it("does not carry the position in colour alone", () => {
-    // The active entry's mark is wider as well as accented, so the state
-    // survives a reader who cannot distinguish the two colours.
+  it("keeps labels readable over the hero and holds their position as marks grow", () => {
     const { container } = render(
       <SectionIndexRail sections={SECTIONS} labels={LABELS} label="Sections" />
     )
-    expect(container.querySelector(".w-6.bg-action")).toBeInTheDocument()
-    expect(container.querySelectorAll(".w-3.bg-hairline-strong")).toHaveLength(2)
+    expect(screen.getByRole("navigation")).toHaveClass("stage-scope", "bg-paper/95")
+    // The active mark stays twice as long without changing the label's layout.
+    expect(container.querySelectorAll(".origin-right.w-6")).toHaveLength(3)
+    expect(container.querySelector('[aria-current="location"] .bg-action')).toHaveClass(
+      "scale-x-100"
+    )
+    expect(container.querySelectorAll(".scale-x-50.bg-hairline-strong")).toHaveLength(2)
   })
 
   it("is hidden until the viewport is wider than the shell plus a gutter", () => {

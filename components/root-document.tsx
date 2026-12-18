@@ -1,7 +1,9 @@
 import { GeistMono } from "geist/font/mono"
 import { GeistSans } from "geist/font/sans"
 import type { ReactNode } from "react"
+import { SiteBoot } from "@web/components/site-boot"
 import { ThemeProvider } from "@web/components/theme-provider"
+import { getCopy } from "@web/content"
 import { HTML_LANG, type Locale } from "@web/lib/locale"
 
 /**
@@ -17,10 +19,14 @@ import { HTML_LANG, type Locale } from "@web/lib/locale"
  * warning is for.
  */
 export function RootDocument({ locale, children }: { locale: Locale; children: ReactNode }) {
+  const { brand, loading } = getCopy(locale).nav
   return (
-    <html lang={HTML_LANG[locale]} suppressHydrationWarning>
+    <html lang={HTML_LANG[locale]} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <SiteBoot brand={brand} loading={loading} />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   )

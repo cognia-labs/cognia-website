@@ -21,3 +21,10 @@ The CI Feishu notifier and bounded report readers under scripts/ci/ were
 adapted from cognia-next commit 9776e5000aee1a6301b17f62a89d643e08737e38.
 They retain the inherited AGPL license. The standalone transport uses Node's
 HMAC implementation and does not import the product notification runtime.
+
+The 18 SVG pets, egg and accessories in components/pets/art/ and their motion
+tracks and tests were adapted on 2026-12-17 from the Cognia contributors'
+cognia-next working tree (base 46d8fe59ac4001abee84b0cdb5d1d13fb627ab1c,
+including local artwork changes) under the inherited AGPL license. Sources
+include components/pet/skins/svg/, components/pet/skins/svg-skin.tsx,
+lib/pet/animation/ and the palette from lib/pet/bones/generate.ts.

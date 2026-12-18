@@ -1,4 +1,5 @@
 import { LOCALES, ROUTES } from "@web/lib/locale"
+import { actions, hats, niaActions, species, swatches } from "@web/components/pets/model"
 import { format, getCopy } from "./index"
 import { HOME_SECTIONS } from "./types"
 
@@ -42,6 +43,18 @@ describe("locale parity beyond the type system", () => {
         expect(copy.useCases[variant].stageCaption.length).toBeGreaterThan(0)
       }
     }
+  })
+
+  it("names every gallery choice including the official pet’s own actions", () => {
+    for (const copy of [a, b]) {
+      const { names, hats: headwear, actions: moves, colors } = copy.pets
+      for (const pet of [...species, "nia"] as const) expect(names[pet].trim()).toBeTruthy()
+      for (const action of [...actions, ...niaActions]) expect(moves[action].trim()).toBeTruthy()
+      for (const hat of hats) expect(headwear[hat].trim()).toBeTruthy()
+      expect(Object.keys(colors).sort()).toEqual(Object.keys(swatches).sort())
+      for (const swatch of Object.values(colors)) expect(swatch.trim()).toBeTruthy()
+    }
+    expect(a.pets.title).not.toBe(b.pets.title)
   })
 
   it("translates every new label rather than leaving English in the zh bundle", () => {

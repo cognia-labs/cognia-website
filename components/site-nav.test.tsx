@@ -31,6 +31,22 @@ function renderNav(locale: "en" | "zh" = "en", route = "/") {
 }
 
 describe("SiteNav structure", () => {
+  it("uses the app portrait without duplicating the home link name", () => {
+    renderNav("zh", "/trust")
+    const home = screen.getByRole("link", { name: zh.nav.brand })
+    expect(home).toHaveAttribute("href", "/zh")
+    expect(home.querySelector("img")).toHaveAttribute("src", "/apple-icon.png")
+    expect(home.querySelector("img")).toHaveAttribute("alt", "")
+  })
+
+  it("continues the dark hero through the homepage header only", () => {
+    const home = renderNav()
+    expect(screen.getByRole("banner")).toHaveClass("stage-scope")
+    home.unmount()
+    renderNav("en", "/product")
+    expect(screen.getByRole("banner")).not.toHaveClass("stage-scope")
+  })
+
   it("offers a skip link as the first focusable element", () => {
     renderNav()
     expect(screen.getByRole("link", { name: en.nav.skipToContent })).toHaveAttribute(
@@ -63,6 +79,14 @@ describe("SiteNav structure", () => {
 })
 
 describe("SiteNav product menu", () => {
+  it("links to the pet gallery under Product", () => {
+    renderNav()
+    fireEvent.click(screen.getByRole("button", { name: en.nav.productMenu.label }))
+    const link = screen.getByRole("link", { name: /Pet gallery/ })
+    expect(link).toHaveAttribute("href", "/pets")
+    expect(link.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
+  })
+
   it("starts collapsed", () => {
     renderNav()
     expect(screen.getByRole("button", { name: en.nav.productMenu.label })).toHaveAttribute(
@@ -137,6 +161,12 @@ describe("SiteNav use-case menu", () => {
 })
 
 describe("SiteNav mobile sheet", () => {
+  it("opens the corresponding gallery in the current language", () => {
+    renderNav("zh")
+    fireEvent.click(screen.getByRole("button", { name: zh.nav.openMenu }))
+    expect(screen.getByRole("link", { name: "桌宠图鉴" })).toHaveAttribute("href", "/zh/pets")
+  })
+
   it("groups the sheet's menu entries under their menu names", () => {
     renderNav()
     fireEvent.click(screen.getByRole("button", { name: en.nav.openMenu }))

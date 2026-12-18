@@ -39,9 +39,12 @@ export function SectionIndexRail({ sections, labels, label }: SectionIndexRailPr
   return (
     <nav
       aria-label={label}
-      className="pointer-events-none fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 min-[1760px]:block"
+      className={cn(
+        "pointer-events-none fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 rounded-panel bg-paper/95 px-3 py-2 min-[1760px]:block",
+        (active === "hero" || active === "start") && "stage-scope"
+      )}
     >
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col">
         {sections.map((id) => {
           const current = id === active
           return (
@@ -52,7 +55,7 @@ export function SectionIndexRail({ sections, labels, label }: SectionIndexRailPr
                 // part of the page you are in", as opposed to `page`, which
                 // would claim this is the current route.
                 aria-current={current ? "location" : undefined}
-                className="pointer-events-auto group flex items-center justify-end gap-2.5"
+                className="pointer-events-auto group flex items-center justify-end gap-2.5 py-1.5"
               >
                 <span
                   className={cn(
@@ -67,8 +70,8 @@ export function SectionIndexRail({ sections, labels, label }: SectionIndexRailPr
                 <span
                   aria-hidden
                   className={cn(
-                    "h-px transition-all",
-                    current ? "w-6 bg-action" : "w-3 bg-hairline-strong"
+                    "h-px w-6 origin-right transition-transform duration-300",
+                    current ? "scale-x-100 bg-action" : "scale-x-50 bg-hairline-strong"
                   )}
                 />
               </a>

@@ -154,6 +154,14 @@ describe("splitStagger", () => {
 })
 
 describe("SplitReveal", () => {
+  it("allows a deliberate line break without changing the accessible or copied title", () => {
+    const title = zh.home.hero.title
+    render(<SplitReveal text={title} breakBefore="AI" />)
+    const heading = screen.getByRole("heading", { name: title })
+    expect(heading.textContent).toBe(title)
+    expect(heading.querySelector("br")?.nextElementSibling).toHaveTextContent("AI")
+  })
+
   it("names the heading with its plain title and hides the split copy from assistive technology", () => {
     const { container } = render(<SplitReveal as="h1" text="Your open workspace." />)
     expect(

@@ -23,6 +23,24 @@ function markup(locale: "en" | "zh"): string {
 }
 
 describe("RootDocument", () => {
+  it.each([
+    ["en", "Loading"],
+    ["zh", "正在加载"],
+  ] as const)(
+    "includes a single localized loading stage before the first paint in %s",
+    (locale, label) => {
+      const html = markup(locale)
+      expect(html.match(/class="site-boot"/g)).toHaveLength(1)
+      expect(html.indexOf("site-boot")).toBeLessThan(html.indexOf("<span>page</span>"))
+      expect(html).toContain(label)
+      expect(html).toContain("/apple-icon.png")
+    }
+  )
+
+  it.each(["en", "zh"] as const)("keeps smooth scrolling local to anchors in %s", (locale) => {
+    expect(markup(locale)).toMatch(/<html[^>]*data-scroll-behavior="smooth"/)
+  })
+
   it("declares the English document language", () => {
     expect(markup("en")).toContain('<html lang="en"')
   })

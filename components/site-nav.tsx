@@ -73,6 +73,7 @@ export function SiteNav({ locale, route, copy, releaseState, docsOrigin }: SiteN
     "/product#agents": "agents",
     "/product#knowledge": "knowledge",
     "/surfaces": "mobile",
+    "/pets": "pet",
     "/use-cases/development": "terminal",
     "/use-cases/research": "artifact",
     "/workflows": "workflow",
@@ -82,7 +83,12 @@ export function SiteNav({ locale, route, copy, releaseState, docsOrigin }: SiteN
   const menus = [copy.nav.productMenu, copy.nav.useCasesMenu]
 
   return (
-    <header className="sticky top-0 z-50 border-b border-hairline bg-paper/95 backdrop-blur-md backdrop-saturate-150">
+    <header
+      className={cn(
+        "sticky top-0 z-50 border-b border-hairline bg-paper",
+        route === "/" && "stage-scope"
+      )}
+    >
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-control focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
@@ -92,19 +98,19 @@ export function SiteNav({ locale, route, copy, releaseState, docsOrigin }: SiteN
 
       <nav
         aria-label={copy.nav.productMenu.label}
-        className="mx-auto flex h-16 max-w-shell items-center gap-6 px-5 lg:px-8"
+        className="mx-auto flex h-16 max-w-shell items-center gap-3 px-5 max-[24rem]:gap-1 max-[24rem]:px-3 lg:px-8 xl:gap-6"
       >
         <SiteLink
           target={{ label: copy.nav.brand, route: "/" }}
           locale={locale}
           docsOrigin={docsOrigin}
-          className="inline-flex items-center gap-2 font-mono text-sm tracking-tight text-ink"
+          className="inline-flex items-center gap-2 text-xl font-semibold tracking-tight text-ink max-[24rem]:gap-1 max-[24rem]:text-base"
         >
-          <BrandMark className="text-ink" />
+          <BrandMark size={34} className="max-[24rem]:size-7" />
           {copy.nav.brand}
         </SiteLink>
 
-        <div className="hidden items-center gap-1 lg:flex">
+        <div className="hidden items-center gap-1 min-[75rem]:flex">
           {menus.map((menu) => (
             <NavDropdown
               key={menu.label}
@@ -134,7 +140,7 @@ export function SiteNav({ locale, route, copy, releaseState, docsOrigin }: SiteN
             target={{ label: copy.nav.docsLabel, docsPath: "/docs" }}
             locale={locale}
             docsOrigin={docsOrigin}
-            className="inline-flex items-center gap-1.5 rounded-control px-3 py-2 text-sm text-muted transition-colors hover:text-ink"
+            className="inline-flex items-center gap-1.5 rounded-control px-3 py-2 text-sm text-muted transition-colors hover:text-ink max-[24rem]:px-1"
           >
             <Icon name="files" size={14} />
             {copy.nav.docsLabel}
@@ -148,7 +154,7 @@ export function SiteNav({ locale, route, copy, releaseState, docsOrigin }: SiteN
             <Icon name="source" size={14} />
             {copy.nav.sourceLabel}
           </SiteLink>
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-2 min-[75rem]:flex">
             <LanguageSwitcher
               locale={locale}
               route={route}
@@ -163,6 +169,7 @@ export function SiteNav({ locale, route, copy, releaseState, docsOrigin }: SiteN
               copy={copy.common}
               state={releaseState}
               variant="compact"
+              onDownloadPage={route === "/download"}
               docsOrigin={docsOrigin}
             />
           </div>
@@ -172,7 +179,7 @@ export function SiteNav({ locale, route, copy, releaseState, docsOrigin }: SiteN
             onClick={toggleSheet}
             aria-expanded={sheetOpen}
             aria-controls={sheetOpen ? "site-nav-sheet" : undefined}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-hairline-strong px-3 text-sm text-ink transition-colors hover:bg-surface lg:hidden"
+            className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-control border border-hairline-strong px-3 text-sm text-ink transition-colors hover:bg-surface max-[24rem]:px-2 min-[75rem]:hidden"
           >
             {/* Beside the words, never instead of them: the label is what
              * names this control for assistive technology and for anyone who
@@ -197,7 +204,7 @@ export function SiteNav({ locale, route, copy, releaseState, docsOrigin }: SiteN
               onClick={(event) => {
                 if ((event.target as Element).closest("a")) closeSheet()
               }}
-              className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain border-t border-hairline bg-paper px-5 py-8 lg:hidden"
+              className="nav-panel fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain border-t border-hairline bg-paper px-5 py-8 min-[75rem]:hidden"
             >
               {menus.map((menu) => (
                 <div key={menu.label} className="mb-6">
@@ -259,6 +266,7 @@ export function SiteNav({ locale, route, copy, releaseState, docsOrigin }: SiteN
                   copy={copy.common}
                   state={releaseState}
                   variant="compact"
+                  onDownloadPage={route === "/download"}
                   docsOrigin={docsOrigin}
                 />
               </div>
@@ -319,7 +327,7 @@ function NavDropdown({ menu, icons, locale, docsOrigin }: NavDropdownProps) {
           onClick={(event) => {
             if ((event.target as Element).closest("a")) close()
           }}
-          className="absolute left-0 top-full w-80 rounded-panel border border-hairline bg-surface p-2 shadow-sm"
+          className="nav-panel absolute left-0 top-full max-h-[calc(100dvh-4rem)] w-80 overflow-y-auto overscroll-contain rounded-panel border border-hairline bg-surface p-2 shadow-sm"
         >
           <ul>
             {menu.items.map((item) => (

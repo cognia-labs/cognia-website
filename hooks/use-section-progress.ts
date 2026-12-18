@@ -74,13 +74,17 @@ export function useSectionProgress({
       .filter((node): node is HTMLElement => node !== null)
     if (nodes.length === 0) return
 
+    // Each callback includes only targets that crossed a threshold. Two
+    // neighbours may share the band until just the earlier one reports exit.
+    const visible = new Map<string, SectionObservation>()
     const observer = factory(
       (entries) => {
-        const observations = entries.map((entry) => ({
-          id: entry.target.id,
-          isIntersecting: entry.isIntersecting,
-          ratio: entry.intersectionRatio,
-        }))
+        for (const { target, isIntersecting, intersectionRatio: ratio } of entries) {
+          const { id } = target
+          if (isIntersecting && ratio > 0) visible.set(id, { id, isIntersecting, ratio })
+          else visible.delete(id)
+        }
+        const observations = [...visible.values()]
         setActive((previous) => pickActive(observations, sections, previous))
       },
       { rootMargin: "-45% 0px -45% 0px", threshold: [0, 0.01] }

@@ -1,6 +1,7 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { Icon } from "@web/components/icon"
+import { RouteSignal } from "@web/components/site-boot"
 import type { LinkTarget } from "@web/content/types"
 import { resolveLink } from "@web/lib/links"
 import type { Locale } from "@web/lib/locale"
@@ -58,6 +59,7 @@ export function SiteLink({
   return (
     <Link href={href} className={className} hrefLang={hrefLang}>
       {content}
+      <RouteSignal />
     </Link>
   )
 }

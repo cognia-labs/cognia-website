@@ -60,4 +60,10 @@ describe("Icon", () => {
     const { container } = render(<Icon name="mobile" />)
     expect(svgOf(container)).toBeInTheDocument()
   })
+
+  it("marks the gallery with a decorative paw", () => {
+    const { container } = render(<Icon name="pet" />)
+    expect(svgOf(container)).toHaveClass("lucide-paw-print")
+    expect(svgOf(container)).toHaveAttribute("aria-hidden", "true")
+  })
 })

@@ -137,6 +137,8 @@ type Phase = "static" | "armed" | "run"
 
 interface SplitRevealProps {
   text: string
+  /** Start the second line at this word while keeping a single accessible title. */
+  breakBefore?: string
   as?: "h1" | "h2"
   className?: string
   /**
@@ -171,7 +173,13 @@ interface SplitRevealProps {
  *    characters share a `nowrap` group, from boundaries segmented at build
  *    time (`lib/cjk-words.ts`), so server and browser render the same markup.
  */
-export function SplitReveal({ text, as = "h2", className, trigger = "view" }: SplitRevealProps) {
+export function SplitReveal({
+  text,
+  as = "h2",
+  className,
+  trigger = "view",
+  breakBefore,
+}: SplitRevealProps) {
   const ref = useRef<HTMLHeadingElement>(null)
   const reduced = useReducedMotion() ?? false
   const inView = useInView(ref, { once: true, amount: 0.4 })
@@ -216,6 +224,7 @@ export function SplitReveal({ text, as = "h2", className, trigger = "view" }: Sp
       nodes.push(<Fragment key={i}> </Fragment>)
       continue
     }
+    if (token.text === breakBefore) nodes.push(<br key={`break-${i}`} />)
     if (!glue[i]) {
       nodes.push(unit(token.text, i))
       continue

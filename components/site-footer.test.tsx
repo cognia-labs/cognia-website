@@ -30,7 +30,7 @@ describe("SiteFooter", () => {
     render(<SiteFooter locale="en" copy={en} docsOrigin={DOCS} />)
     expect(screen.getByRole("link", { name: "AGPL-3.0-or-later" })).toHaveAttribute(
       "href",
-      "https://github.com/MaxQian888/cognia-next/blob/master/LICENSE"
+      "https://github.com/cognia-labs/cognia/blob/dev/LICENSE"
     )
   })
 
@@ -42,6 +42,7 @@ describe("SiteFooter", () => {
   it("prefixes site routes with the current locale", () => {
     render(<SiteFooter locale="zh" copy={zh} docsOrigin={DOCS} />)
     expect(screen.getByRole("link", { name: "变更日志" })).toHaveAttribute("href", "/zh/changelog")
+    expect(screen.getByRole("link", { name: "桌宠图鉴" })).toHaveAttribute("href", "/zh/pets")
   })
 
   it("keeps product anchors pointing into the product page", () => {
@@ -59,6 +60,10 @@ describe("SiteFooter", () => {
   it("carries the colophon, which makes no unverifiable claim", () => {
     render(<SiteFooter locale="en" copy={en} docsOrigin={DOCS} />)
     expect(screen.getByText(en.footer.colophon)).toBeInTheDocument()
+    expect(screen.getByText(en.footer.colophon).querySelector("img")).toHaveAttribute(
+      "src",
+      "/apple-icon.png"
+    )
   })
 
   it("links the scenario pages, /surfaces and the homepage questions", () => {

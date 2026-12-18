@@ -15,6 +15,7 @@
 // build-time figure by key, and both keys are owned by the module that draws
 // or counts them, so a rename there is a typecheck failure here.
 import type { GlyphName } from "@web/components/glyph"
+import type { PetsCopy } from "@web/content/pets"
 import type { InventoryKey } from "@web/lib/evidence"
 
 /** Per-route `<title>` / `<meta name="description">`. */
@@ -32,6 +33,7 @@ export interface MetaCopy {
   plugins: RouteMeta
   trust: RouteMeta
   download: RouteMeta
+  pets: RouteMeta
   useCasesDevelopment: RouteMeta
   useCasesResearch: RouteMeta
   changelog: RouteMeta
@@ -56,7 +58,8 @@ export interface NavMenu {
 
 export interface NavCopy {
   brand: string
-  /** §5: Product collects Chat, Agents and Knowledge as anchors on /product, plus /surfaces. */
+  loading: string
+  /** Product combines anchors on /product with standalone product pages. */
   productMenu: NavMenu
   /** The two scenario pages, which no other route links into. */
   useCasesMenu: NavMenu
@@ -694,6 +697,16 @@ export interface DownloadPageCopy {
     steps: Array<{ label: string; command: string }>
   }
   requirements: { title: string; items: string[] }
+  nia: {
+    jump: string
+    gallery: string
+    label: string
+    title: string
+    body: string
+    download: string
+    instructions: string
+    actions: { wave: string; run: string; work: string; read: string; sleep: string }
+  }
   platformsTitle: string
   /**
    * Detected-platform hint beside the call to action. `CommonCopy.download`
@@ -731,7 +744,7 @@ export interface UseCasePageCopy {
   steps: UseCaseStep[]
   showcase: FeatureShowcaseCopy
   capabilities: CapabilitySection
-  /** These pages carry no visual today; they get the workbench stage. */
+  /** Accessible name and caption of the workbench capture or memory example. */
   stageAlt: string
   stageCaption: string
 }
@@ -1017,6 +1030,7 @@ export interface SiteCopy {
   plugins: PluginsPageCopy
   trust: TrustPageCopy
   download: DownloadPageCopy
+  pets: PetsCopy
   surfaces: SurfacesPageCopy
   inventory: InventoryCopy
   useCases: {

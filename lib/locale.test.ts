@@ -59,6 +59,15 @@ describe("alternateLanguages", () => {
 describe("ROUTES matches the routes that actually exist", () => {
   const appDir = join(__dirname, "..", "app")
 
+  it("publishes the desktop pet gallery in both locales", () => {
+    expect(ROUTES).toContain("/pets")
+    expect(alternateLanguages("/pets")).toEqual({
+      en: "/pets",
+      "zh-Hans": "/zh/pets",
+      "x-default": "/pets",
+    })
+  })
+
   function pageFile(locale: "en" | "zh", route: string): string {
     const group = locale === "en" ? "(en)" : "(zh)"
     const prefix = locale === "en" ? "" : "zh"

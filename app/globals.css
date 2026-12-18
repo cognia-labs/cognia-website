@@ -255,6 +255,476 @@
   }
 }
 
+/* The two dark bookends share the same action colour. */
+header.stage-scope,
+.hero-intro,
+#start {
+  --muted: #acbbc8;
+  --hairline-strong: #627989;
+}
+
+.stage-scope .download-primary {
+  background: var(--action);
+  color: var(--stage);
+}
+
+.stage-scope .index-tick::after {
+  background: var(--action);
+}
+
+.workspace-art {
+  position: relative;
+  isolation: isolate;
+  pointer-events: none;
+  user-select: none;
+}
+
+.chapter-heading {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+}
+
+.chapter-art {
+  width: min(78%, 17rem);
+  margin-inline: auto;
+}
+
+/* A technical plate for each guide. The marks and dot grid stay separate
+   from the illustration so the same transparent art works on either paper. */
+.page-opening {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.page-intro {
+  display: grid;
+  align-items: center;
+  gap: 2.25rem;
+  padding-block: clamp(2rem, 2.75vw, 3rem);
+}
+
+.page-title {
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  line-height: 1.14;
+  overflow-wrap: anywhere;
+}
+
+.page-title:lang(zh) {
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.page-art {
+  width: min(94%, 24rem);
+  margin-inline: auto;
+}
+
+.page-art img {
+  width: 92%;
+  margin-inline: auto;
+}
+
+.page-art .dot-field {
+  opacity: 0.85;
+  background-size: 28px 28px;
+}
+
+.art-registration {
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--action) 21%, transparent),
+    transparent 72%
+  );
+  color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+.art-registration > span::before,
+.art-registration > span::after {
+  content: "";
+  width: 1.625rem;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  background:
+    radial-gradient(circle, transparent 33%, currentColor 34% 36%, transparent 38%),
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+.art-registration > span:last-child {
+  translate: 0 100%;
+}
+
+.page-index {
+  border-top: 1px solid var(--hairline);
+  padding-block: 1rem;
+}
+
+.page-index ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  column-gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+@media (width < 32rem) {
+  .page-index:lang(en) ul:has(li:nth-child(2):last-child) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chapter-link {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  padding-block: 0.5rem;
+}
+
+.chapter-number {
+  color: #00757b;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.dark .chapter-number {
+  color: var(--action);
+}
+
+.page-opening + .capability-section > div {
+  padding-top: clamp(2rem, 3.5vw, 4rem);
+}
+
+.chapter-rule {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.chapter-rule::before {
+  content: "";
+  width: 0.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--action);
+}
+
+.chapter-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--action), var(--hairline-strong) 12%);
+  transform-origin: left;
+}
+
+@media (min-width: 48rem) {
+  .page-intro:has(.page-art) {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 4%;
+  }
+
+  .page-title {
+    font-size: clamp(2.375rem, 3.92vw, 3.875rem);
+  }
+
+  .page-art {
+    width: min(100%, 36.5rem);
+  }
+}
+
+@media (min-width: 64rem) {
+  .page-index {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding-block: 0.875rem;
+  }
+
+  .page-index ul {
+    display: flex;
+    column-gap: 0;
+    flex: 1;
+    margin-top: 0;
+  }
+
+  .page-index li {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    position: relative;
+  }
+
+  .page-index li + li::before {
+    content: "";
+    width: 1px;
+    height: 1.75rem;
+    position: absolute;
+    background: var(--hairline-strong);
+  }
+
+  .page-index .chapter-link {
+    justify-content: center;
+    width: 100%;
+    padding-inline: 0.75rem;
+    font-size: clamp(1rem, 1.25vw, 1.25rem);
+  }
+
+  .chapter-number {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-art img {
+    animation: art-arrive 780ms var(--ease-entrance);
+  }
+
+  .chapter-link svg {
+    transition: translate 240ms var(--ease-entrance);
+  }
+  .chapter-link:is(:hover, :focus-visible) svg {
+    translate: 3px 3px;
+  }
+
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+    .chapter-rule::after {
+      transform: scaleX(0);
+      animation: station-lit linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
+
+.workspace-art[data-art="start"] {
+  margin: 1.5rem calc(50% - 50vw) 0;
+  overflow: clip;
+  mask-image: linear-gradient(transparent, black 14%);
+}
+
+.workspace-art[data-art="start"] img {
+  height: clamp(15rem, 38vw, 40rem);
+  object-fit: cover;
+  object-position: center 75%;
+}
+
+@media (min-width: 48rem) {
+  .chapter-heading {
+    grid-template-columns: minmax(0, 1fr) 36%;
+    gap: 4%;
+    row-gap: 2.5rem;
+  }
+
+  .chapter-art {
+    width: min(100%, 28rem);
+  }
+
+  .chapter-heading:has([data-art="workbench"], [data-art="run"]) {
+    grid-template-columns: 36% minmax(0, 1fr);
+  }
+
+  .chapter-heading :is([data-art="workbench"], [data-art="run"]) {
+    order: -1;
+  }
+}
+.hero-intro {
+  background: #090f15;
+}
+
+.hero-copy {
+  padding-block: 0.75rem 2.25rem;
+}
+
+@media (max-width: 63.999rem) {
+  .download-actions a {
+    padding-inline: clamp(0.75rem, 3.5vw, 1rem);
+    font-size: 0.9375rem;
+  }
+}
+
+@media (width < 22rem) {
+  .hero-copy > p:first-child {
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+  }
+
+  .download-actions {
+    gap: 0.5rem;
+  }
+
+  .download-actions a {
+    padding-inline: 0.625rem;
+    font-size: 0.875rem;
+  }
+}
+
+.hero-title {
+  font-size: clamp(1.875rem, 8.5vw, 3.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.hero-title:lang(zh) {
+  font-size: clamp(1.75rem, 9.25vw, 3.75rem);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+.workspace-art[data-art="hero"] {
+  mask-image: linear-gradient(black 76%, transparent);
+}
+
+@media (min-width: 48rem) {
+  .hero-copy {
+    width: 48%;
+    padding-block: 3rem;
+  }
+
+  .hero-title {
+    font-size: min(4.2vw, 3.875rem);
+  }
+
+  .hero-title:lang(zh) {
+    font-size: min(4.7vw, 4.25rem);
+  }
+
+  .workspace-art[data-art="hero"] {
+    position: absolute;
+    width: 66%;
+    right: -5%;
+    bottom: 50%;
+    translate: 0 50%;
+    mask-image:
+      linear-gradient(to right, transparent, black 25%),
+      linear-gradient(transparent, black 5%, black 90%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero-copy {
+    width: 45%;
+    padding: clamp(3rem, 4vw, 4rem) 0 clamp(2.5rem, 3.5vw, 3.5rem) 2.5%;
+  }
+
+  .hero-title {
+    font-size: min(3.95vw, 3.65rem);
+  }
+
+  .hero-title:lang(zh) {
+    font-size: min(4.45vw, 4.125rem);
+  }
+
+  .workspace-art[data-art="hero"] {
+    width: min(66%, 63.5rem);
+    right: max(-2.75%, (100% - 100rem) / 2);
+    mask-image:
+      linear-gradient(to right, transparent, black 24%),
+      linear-gradient(transparent, black 3%, black 94%, transparent);
+  }
+}
+
+@media (min-width: 96rem) {
+  .workspace-art[data-art="hero"] {
+    mask-image:
+      linear-gradient(to right, transparent, black 24%, black 92%, transparent),
+      linear-gradient(transparent, black 3%, black 94%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-panel {
+    animation: fade-through 200ms var(--ease-entrance);
+  }
+
+  .workspace-art[data-art="hero"] img {
+    animation: focus-workbench 980ms var(--ease-entrance);
+  }
+
+  /* The point the operator touches, measured on the uncropped illustration. */
+  .workspace-art[data-art="hero"]::after {
+    content: "";
+    position: absolute;
+    left: 35.45%;
+    top: 46%;
+    translate: -50% -50%;
+    width: 7%;
+    aspect-ratio: 1;
+    border: 1px solid var(--action);
+    border-radius: 50%;
+    opacity: 0;
+    animation: node-confirm 1050ms var(--ease-entrance) 900ms;
+  }
+
+  /* Only a chapter entering the viewport moves. A fast scroll or a reversal
+     tracks the reader immediately, with no queued JS callbacks. */
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+    .chapter-art img,
+    .workspace-art[data-art="start"] img {
+      animation: art-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 95%;
+    }
+
+    .workspace-art[data-art="start"] img {
+      animation-name: focus-workbench;
+    }
+
+    .chapter-art[data-art="task"] {
+      --approach-x: -8%;
+    }
+  }
+
+  @media (hover: hover) {
+    .download-actions a {
+      transition:
+        background-color 220ms ease,
+        border-color 220ms ease,
+        opacity 220ms ease,
+        translate 280ms var(--ease-entrance);
+    }
+
+    .download-actions a:hover:not(:active) {
+      translate: 0 -2px;
+    }
+
+    .download-actions svg {
+      transition: translate 300ms var(--ease-entrance);
+    }
+
+    .download-actions a:is(:hover, :focus-visible) svg {
+      translate: 2px -2px;
+    }
+  }
+}
+
+@keyframes art-arrive {
+  from {
+    opacity: 0.45;
+    transform: translate(var(--approach-x, 0), 24px);
+  }
+}
+
+@keyframes focus-workbench {
+  from {
+    opacity: 0.55;
+    transform: scale(1.035);
+  }
+}
+
+@keyframes node-confirm {
+  from {
+    opacity: 0.95;
+    transform: scale(0.15);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
 /* Headline reveal (`SplitReveal`): each word or CJK character rises into place
  * behind its own mask. The mask is a clip path rather than `overflow: hidden`,
  * because an overflow-clipped inline-block moves its baseline to its bottom
@@ -603,5 +1073,322 @@
     to {
       stroke-dashoffset: 0;
     }
+  }
+}
+
+/* The launch dial borrows the headset halo and midnight ground of the app icon.
+   Only the first document paint gets a full stage. No scripts, no overlay. */
+.site-boot {
+  display: none;
+}
+
+/* Leave prefetched routes alone. Show a thin light on slower client changes. */
+.route-signal {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 110;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--action);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .route-signal {
+    background: transparent;
+  }
+  .route-signal::after {
+    content: "";
+    display: block;
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--action) 75%,
+      white 85%,
+      var(--action) 90%,
+      transparent
+    );
+    animation: route-scan 1050ms ease-in-out 140ms infinite both;
+  }
+}
+
+@keyframes route-scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(223%);
+  }
+}
+
+.loading-signal::before,
+button[data-loading]::before {
+  content: "";
+  display: inline-block;
+  vertical-align: -0.06em;
+  width: 1.5em;
+  height: 0.85em;
+  margin-right: 0.75em;
+  background: repeating-linear-gradient(90deg, var(--action) 0 18%, transparent 18% 31%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading-signal::before,
+  button[data-loading]::before {
+    animation: signal-pulse 650ms ease-in-out infinite alternate;
+  }
+}
+
+@keyframes signal-pulse {
+  from {
+    opacity: 0.45;
+    transform: scaleY(0.45);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  body:has(#main) .site-boot {
+    --action: #65eaff;
+    --dial: min(22rem, 79vw, 56svh);
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: clip;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    color: #f4f9ff;
+    background:
+      radial-gradient(ellipse 48% 64% at 50% 44%, #13336c66, transparent 100%),
+      linear-gradient(155deg, #030a1d, #020718 60%, #070b27);
+    user-select: none;
+    animation: boot-expire 2500ms step-end forwards;
+  }
+
+  body:has(#main) .site-boot[data-phase="leaving"] {
+    animation: boot-depart 320ms ease-in-out forwards;
+    pointer-events: none;
+  }
+
+  /* Start the existing entrances at handoff. The base state is fully visible
+     even if scripts fail and the safety animation has to clear the stage. */
+  body:has(.site-boot[data-phase="scanning"])
+    #main
+    :is(
+      .hero-intro [data-split-word],
+      .enter-stage,
+      .enter-fade,
+      .page-art img,
+      [data-art="hero"] img
+    ),
+  body:has(.site-boot[data-phase="scanning"]) #main [data-art="hero"]::after {
+    animation-name: none;
+  }
+
+  .site-boot::before,
+  .site-boot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .site-boot::before {
+    background:
+      radial-gradient(circle at 28% 38%, #98fcff 0.7px, transparent 1.4px) 0 0 / 241px 193px,
+      radial-gradient(circle at 72% 76%, #969dff 0.6px, transparent 1.4px) 0 0 / 317px 257px,
+      radial-gradient(circle at 82% 31%, #92ccff 0.55px, transparent 1px) 0 0 / 117px 103px,
+      radial-gradient(circle, #89a6ff 0.45px, transparent 0.85px) center / 36px 36px;
+    opacity: 0.55;
+    mask-image: radial-gradient(ellipse, transparent 12%, black 58%, transparent 96%);
+  }
+
+  .site-boot::after {
+    margin: clamp(14px, 3vw, 44px);
+    background:
+      linear-gradient(currentColor 0 0) left top,
+      linear-gradient(currentColor 0 0) left bottom,
+      linear-gradient(currentColor 0 0) right top,
+      linear-gradient(currentColor 0 0) right bottom;
+    background-size: 18px 1px;
+    background-repeat: no-repeat;
+    color: #57749d;
+    border-inline: 1px solid;
+    border-image: linear-gradient(
+        currentColor 18px,
+        transparent 18px calc(100% - 18px),
+        currentColor 0
+      )
+      1;
+  }
+
+  .boot-core {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: var(--dial);
+    aspect-ratio: 1;
+    color: var(--action);
+    background: radial-gradient(circle, #0b3679 28%, #07589f66 41%, transparent 69%);
+    animation: boot-lock 740ms var(--ease-entrance) both;
+  }
+
+  .boot-dial,
+  .boot-portrait,
+  .boot-traces,
+  .boot-scan {
+    position: absolute;
+  }
+
+  .boot-dial {
+    width: 100%;
+  }
+  .boot-ecliptic {
+    position: absolute;
+    width: 245%;
+    max-width: none;
+    transform: rotate(-15deg);
+    mask-image: linear-gradient(90deg, black 20%, transparent 34% 66%, black 80%);
+  }
+  .boot-orbit,
+  .boot-rotor {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .boot-orbit {
+    animation: boot-revolve 5s linear infinite;
+  }
+  .boot-rotor {
+    animation: boot-revolve 2.8s linear infinite reverse;
+  }
+
+  .boot-portrait {
+    width: 47%;
+    height: auto;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px #9edfff,
+      0 0 24px #27d6ff77;
+  }
+
+  .boot-traces {
+    width: min(100vw, 84rem);
+    height: 42%;
+    background:
+      linear-gradient(
+          90deg,
+          transparent,
+          #5086c7 30%,
+          transparent 48% 52%,
+          #5086c7 70%,
+          transparent
+        )
+        center / 100% 1px no-repeat,
+      repeating-linear-gradient(90deg, #83c7ff77 0 1px, transparent 1px 8px) center / 100% 5px
+        no-repeat;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 34%,
+      transparent 48% 52%,
+      black 66%,
+      transparent
+    );
+  }
+
+  .boot-traces::before,
+  .boot-traces::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 2px);
+    width: 4px;
+    height: 4px;
+    background: white;
+    box-shadow: 0 0 6px 2px #57e2ff;
+    transform: rotate(45deg);
+  }
+
+  .boot-traces::before {
+    left: 22%;
+  }
+  .boot-traces::after {
+    right: 22%;
+  }
+
+  .boot-scan {
+    width: 66%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #63edff 23%,
+      #adfaff88,
+      #63edff 77%,
+      transparent
+    );
+    box-shadow: 0 0 10px 1px #5ceeff;
+    animation: boot-scan 1.2s ease-in-out infinite;
+  }
+
+  .boot-title {
+    font-size: clamp(2rem, 5svh, 3rem);
+    font-weight: 550;
+    letter-spacing: -0.055em;
+    line-height: 1.16;
+    margin-top: 1.4svh;
+    animation: fade-through 480ms var(--ease-entrance) both;
+  }
+
+  .boot-status {
+    margin-top: 1.8svh;
+    color: #b1c9ea;
+    font:
+      500 0.75rem/1.6 var(--font-geist-mono),
+      monospace;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+}
+
+@keyframes boot-expire {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes boot-depart {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes boot-lock {
+  from {
+    transform: scale(0.84);
+    opacity: 0.35;
+  }
+}
+@keyframes boot-revolve {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes boot-scan {
+  0% {
+    transform: translateY(calc(var(--dial) * -0.24));
+    opacity: 0;
+  }
+  18%,
+  72% {
+    opacity: 0.82;
+  }
+  92%,
+  100% {
+    transform: translateY(calc(var(--dial) * 0.24));
+    opacity: 0;
   }
 }

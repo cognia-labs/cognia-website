@@ -126,13 +126,13 @@ const NON_INSTALLER_PATTERNS: RegExp[] = [
 ]
 
 export function isInstallerAsset(name: string): boolean {
-  return !NON_INSTALLER_PATTERNS.some((pattern) => pattern.test(name))
+  return assetPlatform(name) !== null
 }
 
 /**
  * Strict installer extension matching per platform (W13).
  * Only genuine end-user application installers match; updater tarballs and
- * CLI/host archives are excluded by `isInstallerAsset` and never leak here.
+ * CLI/host archives are excluded even when an extension matches.
  */
 const PLATFORM_PATTERNS: Array<[Platform, RegExp]> = [
   ["macos", /\.dmg$/i],
@@ -143,7 +143,7 @@ const PLATFORM_PATTERNS: Array<[Platform, RegExp]> = [
 
 /** Which platform an app installer targets, or null when not an app installer. */
 export function assetPlatform(name: string): Platform | null {
-  if (!isInstallerAsset(name)) return null
+  if (NON_INSTALLER_PATTERNS.some((pattern) => pattern.test(name))) return null
   for (const [platform, pattern] of PLATFORM_PATTERNS) {
     if (pattern.test(name)) return platform
   }

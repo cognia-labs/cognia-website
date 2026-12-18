@@ -11,6 +11,7 @@ interface DownloadCtaProps {
   state: ReleaseState
   /** `hero` renders the explanatory note; `compact` is the navigation button. */
   variant?: "hero" | "compact"
+  onDownloadPage?: boolean
   docsOrigin?: string
 }
 
@@ -23,7 +24,7 @@ interface DownloadCtaProps {
  * unavailable branch is the one that ships today, so it is the default path
  * rather than a fallback nobody exercises.
  *
- * Both branches point at `/download`, which carries the detail. The spec
+ * On the download page itself, link directly to the relevant section. The spec
  * forbids competing top-level CTAs, so "watch releases" is a note, not a third
  * button.
  */
@@ -32,27 +33,30 @@ export function DownloadCta({
   copy,
   state,
   variant = "hero",
+  onDownloadPage = false,
   docsOrigin,
 }: DownloadCtaProps) {
   const label = state.hasRelease ? copy.download.available : copy.download.unavailable
 
+  const primary = onDownloadPage ? (
+    <a href={state.hasRelease ? "#installers" : "#build"}>{label}</a>
+  ) : (
+    <SiteLink target={{ label, route: "/download" }} locale={locale} docsOrigin={docsOrigin} />
+  )
+
   if (variant === "compact") {
     return (
       <Button asChild size="md">
-        <SiteLink target={{ label, route: "/download" }} locale={locale} docsOrigin={docsOrigin} />
+        {primary}
       </Button>
     )
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <Button asChild size="lg">
-          <SiteLink
-            target={{ label, route: "/download" }}
-            locale={locale}
-            docsOrigin={docsOrigin}
-          />
+      <div className="download-actions flex flex-wrap items-center gap-3">
+        <Button asChild size="lg" className="download-primary">
+          {primary}
         </Button>
         <Button asChild variant="outline" size="lg">
           <SiteLink

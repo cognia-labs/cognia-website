@@ -1,6 +1,7 @@
 import type { SiteCopy } from "@web/content/types"
 import type { Locale } from "@web/lib/locale"
 import { LICENSE_URL, LICENSE_SPDX } from "@web/lib/site"
+import { BrandMark } from "./brand-mark"
 import { SiteLink } from "./site-link"
 
 interface SiteFooterProps {
@@ -50,7 +51,10 @@ export function SiteFooter({ locale, copy, docsOrigin }: SiteFooterProps) {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-hairline pt-6 md:flex-row md:items-center md:justify-between">
-          <p className="text-sm text-muted">{copy.footer.colophon}</p>
+          <p className="flex items-center gap-2.5 text-sm text-muted">
+            <BrandMark size={24} />
+            {copy.footer.colophon}
+          </p>
           <p className="font-mono text-xs text-muted">
             {copy.footer.licenseLabel}{" "}
             <a

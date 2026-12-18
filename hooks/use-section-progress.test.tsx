@@ -87,6 +87,35 @@ describe("useSectionProgress", () => {
     expect(screen.getByTestId("active")).toHaveTextContent("workbench")
   })
 
+  it("remembers the entering chapter when only the previous one reports leaving", () => {
+    let emit: IntersectionObserverCallback
+    const createObserver = (callback: IntersectionObserverCallback) => {
+      emit = callback
+      return { observe: () => {}, disconnect: () => {} } as unknown as IntersectionObserver
+    }
+    const report = (id: string, ratio: number) => {
+      const target = document.getElementById(id)!
+      const entry: IntersectionObserverEntry = {
+        target,
+        time: 0,
+        rootBounds: null,
+        boundingClientRect: target.getBoundingClientRect(),
+        intersectionRect: target.getBoundingClientRect(),
+        isIntersecting: ratio > 0,
+        intersectionRatio: ratio,
+      }
+      act(() => emit([entry], {} as IntersectionObserver))
+    }
+    render(<Probe createObserver={createObserver} />)
+    report("task", 0.03)
+    report("workbench", 0.02)
+    expect(screen.getByTestId("active")).toHaveTextContent("task")
+    report("task", 0)
+    expect(screen.getByTestId("active")).toHaveTextContent("workbench")
+    report("task", 0.01)
+    expect(screen.getByTestId("active")).toHaveTextContent("task")
+  })
+
   it("observes the middle band rather than the viewport edges", () => {
     let options: IntersectionObserverInit | undefined
     const createObserver = (_cb: IntersectionObserverCallback, opts: IntersectionObserverInit) => {

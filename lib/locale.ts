@@ -39,6 +39,7 @@ export const ROUTES = [
   "/plugins",
   "/trust",
   "/download",
+  "/pets",
   "/use-cases/development",
   "/use-cases/research",
   "/surfaces",

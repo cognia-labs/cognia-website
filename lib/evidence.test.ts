@@ -97,6 +97,9 @@ describe("assetPlatform & isInstallerAsset (W13)", () => {
       "cognia-x86_64-unknown-linux-gnu.tar.gz",
       "android-mapping.txt",
       "source-code.zip",
+      "cognia-nia.zip",
+      "spritesheet.webp",
+      "cognia-agent-windows-x64.exe",
     ]) {
       expect(isInstallerAsset(nonInstaller)).toBe(false)
       expect(assetPlatform(nonInstaller)).toBeNull()
