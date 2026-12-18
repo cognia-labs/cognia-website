@@ -46,6 +46,7 @@ export function RunMatrix({ copy, learnMore, locale, docsOrigin, index }: RunMat
   return (
     <Section id="run" tone="paper">
       <SectionHeading
+        artwork="run"
         index={index}
         eyebrow={copy.eyebrow}
         title={copy.title}

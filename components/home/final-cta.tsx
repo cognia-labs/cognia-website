@@ -6,6 +6,7 @@ import { RevealGroup, RevealItem } from "@web/components/reveal-group"
 import { Section, formatIndex } from "@web/components/section"
 import { SiteLink } from "@web/components/site-link"
 import { SplitReveal } from "@web/components/split-reveal"
+import { WorkspaceArt } from "@web/components/workspace-art"
 import type { FinalCtaRowKey, SiteCopy } from "@web/content/types"
 import type { Evidence, ReleaseState } from "@web/lib/evidence"
 import type { Locale } from "@web/lib/locale"
@@ -83,13 +84,13 @@ export function FinalCta({
   }
 
   return (
-    <Section id="start" tone="stage" density="open" className="stage-scope overflow-hidden">
-      <div aria-hidden className="stage-grid pointer-events-none absolute inset-0 opacity-60" />
+    <Section id="start" tone="stage" density="flush" className="stage-scope overflow-hidden">
+      <div aria-hidden className="stage-grid pointer-events-none absolute inset-0 opacity-40" />
       {/* Positioned so the content paints above the absolutely placed grid:
        * an unpositioned sibling would sit under it, and the rules would run
        * through the buttons and the copy. */}
       <Hairline className="relative" />
-      <div className="relative pt-14 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+      <div className="relative pt-16 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 lg:pt-24">
         <div>
           <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-muted">
             {index !== undefined ? (
@@ -142,10 +143,10 @@ export function FinalCta({
                 copiedLabel={copy.common.copiedCommand}
               />
             </div>
-            <pre className="mt-3 overflow-x-auto rounded-control border border-hairline px-4 py-3">
+            <pre className="mt-3 whitespace-pre-wrap rounded-control border border-hairline bg-stage px-4 py-3 [overflow-wrap:anywhere]">
               <code className="font-mono text-sm leading-relaxed text-ink">
                 {steps.map((step) => (
-                  <span key={step.command} className="block whitespace-pre">
+                  <span key={step.command} className="block">
                     {/* The prompt is a marker, not part of the command: a
                      * reader who selects the block copies only commands. */}
                     <span aria-hidden className="select-none text-muted">
@@ -180,6 +181,7 @@ export function FinalCta({
           </RevealGroup>
         </div>
       </div>
+      <WorkspaceArt scene="start" />
     </Section>
   )
 }

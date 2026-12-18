@@ -1,5 +1,6 @@
 import { DownloadCta } from "@web/components/download-cta"
 import { formatIndex } from "@web/components/section"
+import { WorkspaceArt } from "@web/components/workspace-art"
 import { SplitReveal } from "@web/components/split-reveal"
 import { HeroTaskTicket } from "@web/components/home/hero-task-ticket"
 import { HeroWorkbench } from "@web/components/home/hero-workbench"
@@ -25,31 +26,9 @@ interface HeroProps {
 const HERO_LOOP_CROP = 0.088
 
 /**
- * Hero (spec 4.1), on the execution stage.
- *
- * The first screen used to be the paper brand layer with the product pushed
- * below the fold. It is now the dark stage itself: the headline and the two
- * actions on the left, and on the right the workbench running the site's one
- * task, live, from the moment the page is interactive. The reader meets the
- * product doing the thing before reading a sentence about it.
- *
- * `stage-scope` is what makes this cheap. The section is written in the
- * ordinary reading vocabulary, and the scope remaps `ink`, `paper`, `muted` and
- * the hairlines onto their stage counterparts, so the button, the rail and the
- * reconstruction all render correctly here without a second variant of each.
- *
- * The workbench is the recorded hero loop when it has been rendered
- * (`findVideo("hero-loop")`): the real application running the task, halting
- * on approval, looping on that halt. Until then it is the DOM reconstruction
- * running the same task, labelled as one.
- *
- * Under the two-line rule (spec 3.2) the display size steps with the column:
- * six of twelve tracks from `lg`, five from `xl`, and the type follows so the
- * headline holds two lines at every width from 1024 up. The shell stops
- * growing at 1480px, so from `2xl` the column is a fixed ~567px: measured in
- * both locales, 3.625rem is the last size that holds two lines there, and the
- * step is set one notch inside it (3.5rem) so a platform's font rendering
- * cannot push the English title onto a third.
+ * The illustrated introduction and the recording share one dark stage. Keep
+ * the real workbench beside its ticket and label the reconstruction when a
+ * recording is unavailable. All three entrances run from CSS on first paint.
  */
 export function Hero({ locale, copy, releaseState, docsOrigin, index }: HeroProps) {
   const { hero } = copy.home
@@ -60,19 +39,16 @@ export function Hero({ locale, copy, releaseState, docsOrigin, index }: HeroProp
       id="hero"
       className="stage-scope relative overflow-hidden border-b border-hairline bg-stage"
     >
-      {/* The stage's ruled ground, faded towards the edges so the workbench
-       * reads as the lit part of the bench. Decorative, so hidden from
-       * assistive technology. */}
-      <div aria-hidden className="stage-grid pointer-events-none absolute inset-0 opacity-70" />
-
-      <div className="relative mx-auto max-w-shell px-5 pb-14 pt-14 lg:px-8 lg:pb-16 lg:pt-20">
-        <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-6 lg:pt-4 xl:col-span-5">
+      <div className="hero-intro relative isolate overflow-hidden border-b border-hairline">
+        <div aria-hidden className="stage-grid pointer-events-none absolute inset-0 opacity-40" />
+        <WorkspaceArt scene="hero" />
+        <div className="relative mx-auto max-w-shell px-5 lg:px-8">
+          <div className="hero-copy">
             <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-muted">
               {index !== undefined ? (
                 <span
                   data-slot="section-index"
-                  className="index-tick flex items-center gap-3 tabular-nums text-ink"
+                  className="index-tick flex items-center gap-3 tabular-nums text-action"
                 >
                   {formatIndex(index)}
                 </span>
@@ -88,14 +64,15 @@ export function Hero({ locale, copy, releaseState, docsOrigin, index }: HeroProp
               as="h1"
               trigger="mount"
               text={hero.title}
-              className="mt-7 text-balance text-4xl font-medium leading-[1.08] tracking-tight text-ink md:text-5xl lg:text-[2.75rem] xl:text-[3.25rem] 2xl:text-[3.5rem]"
+              breakBefore={locale === "zh" ? "AI" : undefined}
+              className="hero-title mt-5 text-balance font-medium tracking-tight text-ink lg:mt-7"
             />
 
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted md:text-xl">
+            <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-muted xl:text-xl">
               {hero.subtitle}
             </p>
 
-            <div className="mt-9">
+            <div className="mt-7 lg:mt-8">
               <DownloadCta
                 locale={locale}
                 copy={copy.common}
@@ -104,38 +81,34 @@ export function Hero({ locale, copy, releaseState, docsOrigin, index }: HeroProp
               />
             </div>
           </div>
-
-          {/* Enters from CSS on first paint, not from an in-view trigger or a
-           * motion component: either would hold the page's largest visual at
-           * opacity 0 until hydration, for a reader who may never scroll. */}
-          <div className="enter-stage min-w-0 lg:col-span-6 xl:col-span-7">
-            {loop ? (
-              <ProductVideo
-                mode="ambient"
-                video={loop}
-                cropBottom={HERO_LOOP_CROP}
-                narrowAspect={4 / 3}
-                label={hero.stageAlt}
-                caption={hero.stageCaption}
-                note={copy.footage.recordingNote}
-              />
-            ) : (
-              <HeroWorkbench
-                copy={copy.reconstruction}
-                alt={hero.stageAlt}
-                caption={hero.stageCaption}
-              />
-            )}
-          </div>
+        </div>
+      </div>
+      <div className="mx-auto grid max-w-shell items-start gap-6 px-5 pb-12 pt-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:px-8">
+        <div className="enter-stage min-w-0">
+          {loop ? (
+            <ProductVideo
+              mode="ambient"
+              video={loop}
+              cropBottom={HERO_LOOP_CROP}
+              narrowAspect={4 / 3}
+              label={hero.stageAlt}
+              caption={hero.stageCaption}
+              note={copy.footage.recordingNote}
+            />
+          ) : (
+            <HeroWorkbench
+              copy={copy.reconstruction}
+              alt={hero.stageAlt}
+              caption={hero.stageCaption}
+            />
+          )}
         </div>
 
-        {/* The first screen ends on the task, not on a row of promises: the
-         * four claims that used to sit here (open source, your models,
-         * permissioned actions, desktop first) are what the trust and run
-         * sections prove, and stating them here as well made both thinner. */}
-        <div className="enter-fade mt-12 [--enter-delay:320ms]">
-          <HeroTaskTicket copy={hero.ticket} reconstruction={copy.reconstruction} />
-        </div>
+        <HeroTaskTicket
+          className="enter-fade [--enter-delay:240ms]"
+          copy={hero.ticket}
+          reconstruction={copy.reconstruction}
+        />
       </div>
     </section>
   )

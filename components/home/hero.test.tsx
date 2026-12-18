@@ -160,6 +160,16 @@ describe("Hero", () => {
 })
 
 describe("Hero first paint", () => {
+  it("prioritizes a responsive illustration without replacing the product preview", () => {
+    const { container } = renderHero()
+    const artwork = container.querySelector('img[src="/artwork/hero.webp"]')
+    expect(artwork).toHaveAttribute("fetchpriority", "high")
+    expect(artwork?.getAttribute("srcset")).toContain("hero-small.webp 880w")
+    expect(artwork).toHaveAttribute("sizes")
+    expect(screen.getAllByRole("img")).toHaveLength(1)
+    expect(screen.getByRole("img")).toHaveAccessibleName(en.home.hero.stageAlt)
+  })
+
   it("does not wait on hydration to show the stage or the task", () => {
     const { container } = renderHero()
     // A motion wrapper server-renders opacity 0; the first screen enters from

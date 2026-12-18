@@ -69,6 +69,7 @@ export function WorkbenchBento({ copy, common, reconstruction, index }: Workbenc
   return (
     <Section id="workbench" tone="paper">
       <SectionHeading
+        artwork="workbench"
         index={index}
         eyebrow={copy.eyebrow}
         title={copy.title}

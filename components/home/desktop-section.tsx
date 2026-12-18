@@ -47,6 +47,7 @@ export function DesktopSection({
   return (
     <Section id="desktop" tone="surface" density="tight">
       <SectionHeading
+        artwork="desktop"
         index={index}
         eyebrow={copy.eyebrow}
         title={copy.title}

@@ -2,6 +2,7 @@ import { Icon } from "@web/components/icon"
 import { Reveal } from "@web/components/reveal"
 import { Section, SectionHeading } from "@web/components/section"
 import { SiteLink } from "@web/components/site-link"
+import { WorkspaceArt } from "@web/components/workspace-art"
 import type { FaqCopy } from "@web/content/types"
 import type { Locale } from "@web/lib/locale"
 
@@ -33,6 +34,7 @@ export function FaqSection({ copy, locale, docsOrigin, index }: FaqSectionProps)
       <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHeading index={index} eyebrow={copy.eyebrow} title={copy.title} />
+          <WorkspaceArt scene="faq" className="chapter-art mt-8" />
         </div>
 
         <Reveal>

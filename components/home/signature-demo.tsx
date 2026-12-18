@@ -212,6 +212,7 @@ export function SignatureDemo({
   return (
     <Section id="task" tone="surface">
       <SectionHeading
+        artwork="task"
         index={index}
         eyebrow={copy.eyebrow}
         title={copy.title}

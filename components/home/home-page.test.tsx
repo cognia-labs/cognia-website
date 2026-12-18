@@ -18,6 +18,7 @@ import { Children, isValidElement } from "react"
 import { evidence } from "@web/components/site-shell"
 import { en } from "@web/content/en"
 import { zh } from "@web/content/zh"
+import { HOME_SECTIONS } from "@web/content/types"
 import { TrustSection } from "./trust-section"
 import { HomePage } from "./home-page"
 
@@ -43,6 +44,17 @@ beforeEach(() => {
 })
 
 describe("HomePage", () => {
+  it.each(["en", "zh"] as const)("pairs each chapter with its illustration in %s", (locale) => {
+    const { container } = render(<HomePage locale={locale} />)
+    for (const id of HOME_SECTIONS) {
+      const images = container.querySelectorAll(`#${id} img[src^="/artwork/"]`)
+      expect(images).toHaveLength(1)
+      expect(images[0]).toHaveAttribute("src", `/artwork/${id}.webp`)
+      expect(images[0]).toHaveAttribute("alt", "")
+      expect(images[0]).toHaveAttribute("loading", id === "hero" ? "eager" : "lazy")
+    }
+  })
+
   it.each(["en", "zh"] as const)(
     "hands the trust section the evidence snapshot and the counted-figure labels in %s",
     (locale) => {

@@ -77,9 +77,12 @@ describe("RunMatrix", () => {
     }
   })
 
-  it("shows no provider logo wall — the matrix is the content", () => {
+  it("shows only the connection illustration and no provider logos", () => {
     const { container } = renderMatrix()
-    expect(container.querySelectorAll("img")).toHaveLength(0)
+    const images = container.querySelectorAll("img")
+    expect([...images].map((image) => image.getAttribute("src"))).toEqual(["/artwork/run.webp"])
+    expect(images[0]).toHaveAttribute("alt", "")
+    expect(screen.getByRole("table").querySelectorAll("img")).toHaveLength(0)
   })
 
   it("repeats the column names as labels in the stacked layout", () => {

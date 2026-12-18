@@ -62,7 +62,7 @@ describe("TrustSection bento", () => {
     renderTrust()
     expect(screen.getByRole("link", { name: "Read the source" })).toHaveAttribute(
       "href",
-      "https://github.com/MaxQian888/cognia-next"
+      "https://github.com/cognia-labs/cognia"
     )
   })
 

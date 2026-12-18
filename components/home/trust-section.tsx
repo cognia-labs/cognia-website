@@ -67,6 +67,7 @@ export function TrustSection({
   return (
     <Section id="trust" tone="paper" density="tight" className="border-t border-hairline">
       <SectionHeading
+        artwork="trust"
         index={index}
         eyebrow={copy.eyebrow}
         title={copy.title}

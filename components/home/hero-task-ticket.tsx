@@ -22,14 +22,12 @@ const PLAN_STATE_CLASS = {
 } as const
 
 /**
- * The signature task, stated as a ticket, beneath the hero's live workbench.
+ * The signature task, stated as a ticket, beside the hero's live workbench.
  *
  * Every value here already exists elsewhere on the page: the repository, branch
  * and failing check come from `DEMO_TASK`, and the plan rows and status line
  * come from the same `reconstruction` copy the workbench renders. The ticket
- * therefore introduces **no new factual claim**. It reads as the status strip
- * of the workbench above it: identity on the left, the plan and where it has
- * got to on the right.
+ * therefore introduces **no new factual claim**.
  *
  * The states are marked with a glyph *and* a word, never colour alone (spec 8).
  */
@@ -45,12 +43,23 @@ export function HeroTaskTicket({ copy, reconstruction, className }: HeroTaskTick
   return (
     <div
       className={cn(
-        "grid gap-px border-y border-hairline bg-hairline lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]",
+        "min-w-0 rounded-stage border border-hairline bg-paper px-4 py-5 sm:px-6 xl:px-8 xl:py-7",
         className
       )}
     >
-      <div className="bg-paper py-5 lg:pr-10">
-        <p className="font-mono text-xs uppercase tracking-widest text-muted">{copy.label}</p>
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-mono text-xs uppercase tracking-widest text-muted">{copy.label}</p>
+          <p className="flex items-center gap-2">
+            <Icon name="alert" size={14} className="text-approval" />
+            <span className="font-mono text-[10px] uppercase tracking-widest text-muted">
+              {copy.stateLabel}
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-widest text-ink">
+              {reconstruction.workbench.statusLine}
+            </span>
+          </p>
+        </div>
         <dl className="mt-4 flex flex-col gap-px bg-hairline">
           {rows.map((row) => (
             <div
@@ -66,20 +75,9 @@ export function HeroTaskTicket({ copy, reconstruction, className }: HeroTaskTick
         </dl>
       </div>
 
-      <div className="bg-paper py-5 lg:pl-10">
-        <div className="flex items-baseline justify-between gap-4">
-          <p className="font-mono text-xs uppercase tracking-widest text-muted">{copy.planLabel}</p>
-          <p className="flex items-center gap-2">
-            <Icon name="alert" size={14} className="text-approval" />
-            <span className="font-mono text-[10px] uppercase tracking-widest text-muted">
-              {copy.stateLabel}
-            </span>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-ink">
-              {reconstruction.workbench.statusLine}
-            </span>
-          </p>
-        </div>
-        <ul className="mt-4 grid gap-x-8 gap-y-2 md:grid-cols-2">
+      <div className="mt-4 border-t border-hairline pt-5">
+        <p className="font-mono text-xs uppercase tracking-widest text-muted">{copy.planLabel}</p>
+        <ul className="mt-4 grid gap-x-8 gap-y-3 md:grid-cols-2 lg:grid-cols-1">
           {DEMO_TASK.plan.map((item) => {
             const entry = plan.items[item.key]
             return (
