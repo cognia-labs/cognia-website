@@ -166,7 +166,9 @@ export function ChangelogMonth({
       </div>
 
       {isOpen && loading && visible.length === 0 ? (
-        <p className="py-6 font-mono text-xs text-muted">{copy.loadingMonth}</p>
+        <p role="status" className="loading-signal py-6 font-mono text-xs text-muted">
+          {copy.loadingMonth}
+        </p>
       ) : null}
 
       {isOpen && loadError ? (
@@ -193,10 +195,11 @@ export function ChangelogMonth({
         </ul>
       ) : null}
 
-      {isOpen && remaining > 0 ? (
+      {isOpen && remaining > 0 && !(loading && visible.length === 0) ? (
         <button
           type="button"
           disabled={loading}
+          data-loading={loading || undefined}
           onClick={() => void handleShowMore()}
           className="mt-6 inline-flex h-10 items-center rounded-control border border-hairline-strong px-4 text-sm text-ink transition-colors hover:bg-surface disabled:opacity-60"
         >

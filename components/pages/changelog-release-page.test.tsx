@@ -24,7 +24,8 @@ describe("ChangelogReleasePage (W06, W11)", () => {
     )
     expect(screen.getByRole("heading", { level: 1, name: "Cognia 0.1.0" })).toBeInTheDocument()
     expect(screen.getByText("2026-05-30")).toBeInTheDocument()
-    expect(screen.getByText("plugin system")).toBeInTheDocument()
+    expect(screen.getByRole("article")).toHaveTextContent("plugin system")
+    expect(document.querySelector('main [data-art="task"] img')).toHaveAttribute("alt", "")
     expect(screen.getByRole("link", { name: en.changelog.viewOnGithub })).toHaveAttribute(
       "href",
       "https://github.com/cognia-labs/cognia/releases/tag/v0.1.0"

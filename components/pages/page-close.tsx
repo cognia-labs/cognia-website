@@ -1,3 +1,4 @@
+import { WorkspaceArt } from "@web/components/workspace-art"
 import { DownloadCta } from "@web/components/download-cta"
 import { Section, SectionHeading } from "@web/components/section"
 import { SiteLink } from "@web/components/site-link"
@@ -28,10 +29,10 @@ export function PageClose({ locale, docsOrigin }: PageCloseProps) {
   const close = copy.common.pageClose
 
   return (
-    <Section tone="stage" density="tight" className="stage-scope">
+    <Section tone="stage" density="flush" className="stage-scope overflow-hidden">
       <div
         data-slot="page-close"
-        className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between"
+        className="grid gap-8 pt-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end lg:gap-16 lg:pt-20"
       >
         <SectionHeading
           tone="stage"
@@ -39,7 +40,7 @@ export function PageClose({ locale, docsOrigin }: PageCloseProps) {
           title={close.title}
           subtitle={close.body}
         />
-        <div className="flex shrink-0 flex-col gap-5 lg:items-end">
+        <div className="flex flex-col gap-5 lg:justify-self-end">
           <DownloadCta locale={locale} copy={copy.common} state={state} docsOrigin={docsOrigin} />
           <SiteLink
             target={{ label: copy.common.readDocs, docsPath: "/docs" }}
@@ -49,6 +50,7 @@ export function PageClose({ locale, docsOrigin }: PageCloseProps) {
           />
         </div>
       </div>
+      <WorkspaceArt scene="start" />
     </Section>
   )
 }

@@ -83,6 +83,17 @@ describe("UseCasePage — research", () => {
     expect(screen.getByText(en.useCases.research.provenance)).toBeInTheDocument()
   })
 
+  it.each(["en", "zh"] as const)("shows a labelled memory example with sources in %s", (locale) => {
+    const copy = locale === "en" ? en : zh
+    render(<UseCasePage locale={locale} variant="research" />)
+    const example = within(screen.getByRole("figure", { name: copy.useCases.research.stageAlt }))
+    expect(example.getByText(copy.useCases.research.stageCaption)).toBeInTheDocument()
+    expect(example.getByText(copy.reconstruction.memory.pendingLabel)).toBeInTheDocument()
+    expect(example.getAllByText(copy.reconstruction.memory.sourceLabel)).toHaveLength(
+      copy.reconstruction.memory.entries.length
+    )
+  })
+
   it("describes what the tools do, not what a researcher achieved", () => {
     render(<UseCasePage locale="en" variant="research" />)
     for (const step of en.useCases.research.steps) {
@@ -121,3 +132,21 @@ describe("UseCasePage — research", () => {
     ).toBeInTheDocument()
   })
 })
+
+it.each(["development", "research"] as const)(
+  "pairs the %s guide with its own artwork and a jump to the script",
+  (variant) => {
+    const { container } = render(<UseCasePage variant={variant} locale="en" />)
+    expect(container.querySelector("main [data-art] img")).toHaveAttribute(
+      "src",
+      `/artwork/${variant}.webp`
+    )
+    expect(screen.getByRole("link", { name: en.useCases[variant].scriptTitle })).toHaveAttribute(
+      "href",
+      "#walkthrough"
+    )
+    expect(container.querySelector("#walkthrough ol")).toHaveTextContent(
+      en.useCases[variant].steps[0].title
+    )
+  }
+)

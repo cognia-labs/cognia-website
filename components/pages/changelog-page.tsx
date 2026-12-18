@@ -1,6 +1,7 @@
 import Link from "next/link"
 import changelogManifestData from "@web/content/generated/changelog-manifest.json"
 import { Section } from "@web/components/section"
+import { RouteSignal } from "@web/components/site-boot"
 import { SiteShell, evidence } from "@web/components/site-shell"
 import { format, getCopy } from "@web/content"
 import { publishedDisplayReleases } from "@web/lib/changelog-releases"
@@ -81,6 +82,7 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
   return (
     <SiteShell locale={locale} route="/changelog">
       <PageHeader
+        artwork="changelog"
         copy={copy.changelog.header}
         common={copy.common}
         locale={locale}
@@ -88,7 +90,7 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
       />
 
       {released.length > 0 ? (
-        <Section tone="paper" density="tight">
+        <Section tone="surface" density="tight">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="font-mono text-xs uppercase tracking-widest text-muted">
               {copy.changelog.releasedTitle}
@@ -105,12 +107,15 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
               </p>
             ) : null}
           </div>
-          <ol className="mt-8 flex flex-col gap-px bg-hairline">
+          <ol className="mt-6 divide-y divide-hairline">
             {released.map((release) => (
-              <li key={release.tagName} className="bg-paper py-8">
-                <div className="flex flex-wrap items-baseline justify-between gap-4">
-                  <div className="flex flex-wrap items-baseline gap-4">
-                    <h3 className="text-2xl font-medium tracking-tight text-ink">
+              <li
+                key={release.tagName}
+                className="py-6 first:pt-0 last:pb-0 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
+              >
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-3">
+                    <h3 className="text-balance text-3xl font-medium tracking-tight text-ink [overflow-wrap:anywhere] md:text-4xl">
                       <Link
                         href={localePath(
                           locale,
@@ -119,6 +124,7 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
                         className="hover:underline"
                       >
                         {release.name}
+                        <RouteSignal />
                       </Link>
                     </h3>
                     <p className="font-mono text-xs text-muted">
@@ -131,6 +137,7 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
                       className="text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink"
                     >
                       {copy.changelog.viewReleasePage}
+                      <RouteSignal />
                     </Link>
                     <a
                       href={release.htmlUrl}
@@ -145,7 +152,7 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
                 {release.body ? (
                   <div
                     lang={release.englishFallbackOnZh ? "en" : undefined}
-                    className="mt-4 max-w-3xl"
+                    className="mt-6 min-w-0 max-w-3xl lg:mt-0"
                   >
                     <ChangelogMarkdown
                       blocks={parseBlocks(release.body)}
@@ -159,7 +166,7 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
         </Section>
       ) : null}
 
-      <Section tone={released.length > 0 ? "surface" : "paper"} density="tight">
+      <Section tone="paper" density="tight">
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] lg:gap-16">
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline justify-between gap-4">
@@ -218,7 +225,7 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
           </div>
 
           {months.length > 0 ? (
-            <aside className="mt-12 lg:mt-0 lg:self-start lg:sticky lg:top-24">
+            <aside className="mt-12 border-t border-hairline pt-6 lg:sticky lg:top-24 lg:mt-0 lg:self-start lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
               <p className="font-mono text-xs uppercase tracking-widest text-muted">
                 {copy.changelog.distributionLabel}
               </p>

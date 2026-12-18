@@ -72,18 +72,24 @@ export function CapabilityGrid({
       className={`grid gap-px bg-hairline ${columns}`}
     >
       {entries.map((entry, index) => (
-        <RevealItem key={entry.key} as="li" className={`trace flex flex-col p-6 md:p-8 ${cell}`}>
+        <RevealItem
+          key={entry.key}
+          as="li"
+          className={`trace flex min-w-0 flex-col py-6 md:py-8 ${layout === "stack" ? "px-0" : "px-5 md:px-7"} ${cell}`}
+        >
           <span aria-hidden className="font-mono text-[10px] text-muted">
             {String(index + 1).padStart(2, "0")}
           </span>
-          <p className="mt-3 font-medium text-ink">{entry.name}</p>
-          <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">{entry.body}</p>
+          <h3 className="mt-3 text-xl font-medium tracking-tight text-ink">{entry.name}</h3>
+          <p className="mt-3 flex-1 text-base leading-relaxed text-muted [overflow-wrap:anywhere]">
+            {entry.body}
+          </p>
           {entry.docsPath ? (
             <SiteLink
               target={{ label: learnMore, docsPath: entry.docsPath }}
               locale={locale}
               docsOrigin={docsOrigin}
-              className="mt-6 inline-block font-mono text-xs text-ink underline decoration-hairline-strong underline-offset-4"
+              className="mt-6 inline-block w-fit text-sm text-ink underline decoration-hairline-strong underline-offset-4"
             />
           ) : null}
         </RevealItem>

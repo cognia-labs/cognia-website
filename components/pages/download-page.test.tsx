@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import { en } from "@web/content/en"
 import { zh } from "@web/content/zh"
 import { DownloadPage } from "./download-page"
@@ -10,6 +10,25 @@ jest.mock("next-themes", () => ({ useTheme: () => ({ theme: "system", setTheme: 
  * release — the state the site actually ships in today.
  */
 describe("DownloadPage with no published release", () => {
+  it.each([
+    ["en", "Open pet gallery", "/pets"],
+    ["zh", "打开桌宠图鉴", "/zh/pets"],
+  ] as const)("opens the %s gallery beside the original pet download", (locale, label, href) => {
+    render(<DownloadPage locale={locale} />)
+    const nia = screen.getByRole("heading", { name: /Nia/ }).closest("section")!
+    const link = within(nia).getByRole("link", { name: label })
+    expect(link).toHaveAttribute("href", href)
+    expect(link).not.toHaveAttribute("download")
+  })
+
+  it.each(["zh", "en"] as const)("offers Nia separately from installers in %s", (locale) => {
+    render(<DownloadPage locale={locale} />)
+    const link = screen.getByRole("link", { name: /Nia/ })
+    expect(link).toHaveAttribute("href", "/pets/nia/cognia-nia.zip")
+    expect(link).toHaveAttribute("download")
+    expect(screen.getByRole("heading", { name: /Nia/ })).toBeVisible()
+  })
+
   it("leads with building from source rather than a download button", () => {
     render(<DownloadPage locale="en" />)
     expect(
@@ -66,5 +85,15 @@ describe("DownloadPage with no published release", () => {
     expect(
       screen.getAllByRole("link", { name: zh.common.download.unavailable }).length
     ).toBeGreaterThan(0)
+  })
+
+  it("links directly to the commands on the download page in both the header and hero", () => {
+    const { container } = render(<DownloadPage locale="zh" />)
+    const actions = screen.getAllByRole("link", { name: zh.common.download.unavailable })
+    expect(actions.length).toBeGreaterThanOrEqual(2)
+    for (const action of actions) expect(action).toHaveAttribute("href", "#build")
+    expect(container.querySelector("#build")).toHaveTextContent(
+      zh.download.buildFromSource.steps[0].command
+    )
   })
 })

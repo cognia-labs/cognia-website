@@ -24,6 +24,7 @@ export function SurfacesPage({ locale }: { locale: Locale }) {
   return (
     <SiteShell locale={locale} route="/surfaces">
       <PageHeader
+        artwork="desktop"
         copy={copy.surfaces.header}
         common={copy.common}
         locale={locale}

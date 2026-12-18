@@ -8,7 +8,8 @@ jest.mock("next-themes", () => ({ useTheme: () => ({ theme: "system", setTheme: 
 describe("ProductPage", () => {
   it("renders inside the shared shell", () => {
     render(<ProductPage locale="en" />)
-    expect(screen.getByRole("navigation")).toBeInTheDocument()
+    expect(screen.getByRole("navigation", { name: en.nav.productMenu.label })).toBeInTheDocument()
+    expect(screen.getByRole("navigation", { name: en.common.onThisPage })).toBeInTheDocument()
     expect(screen.getByRole("contentinfo")).toBeInTheDocument()
   })
 

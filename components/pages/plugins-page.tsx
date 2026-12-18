@@ -27,6 +27,7 @@ export function PluginsPage({ locale }: { locale: Locale }) {
   return (
     <SiteShell locale={locale} route="/plugins">
       <PageHeader
+        artwork="run"
         copy={copy.plugins.header}
         common={copy.common}
         locale={locale}

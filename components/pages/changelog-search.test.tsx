@@ -43,12 +43,17 @@ describe("ChangelogSearch (W11, P01)", () => {
 
     const input = screen.getByRole("searchbox", { name: en.changelog.searchLabel })
     fireEvent.change(input, { target: { value: "streaming" } })
+    expect(screen.getByRole("status")).toHaveTextContent(en.changelog.searchingLabel)
+    expect(screen.getByRole("status")).toHaveClass("loading-signal")
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/data/changelog/search-index.json"))
     await waitFor(() =>
       expect(screen.getByText("Fix agent streaming timeout.")).toBeInTheDocument()
     )
     expect(screen.queryByText("Add collaborative canvas cursor.")).toBeNull()
+    expect(screen.getByRole("search", { name: en.changelog.searchLabel })).toContainElement(input)
+    expect(screen.getByRole("status")).toHaveTextContent("1")
+    expect(screen.getByRole("status")).not.toHaveClass("loading-signal")
 
     fireEvent.click(screen.getByRole("button", { name: en.changelog.clearFilters }))
     expect(input).toHaveValue("")

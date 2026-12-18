@@ -51,7 +51,7 @@ describe("TrustPage", () => {
     render(<TrustPage locale="en" />)
     expect(screen.getByRole("link", { name: "LICENSE in the repository" })).toHaveAttribute(
       "href",
-      "https://github.com/MaxQian888/cognia-next/blob/master/LICENSE"
+      "https://github.com/cognia-labs/cognia/blob/dev/LICENSE"
     )
   })
 

@@ -118,12 +118,6 @@ export function CapabilitySections({
     <>
       {sections.map((section, index) => {
         const tone = index % 2 === 0 ? even : odd
-        // The first block sets the page's upper bound; after it the rhythm
-        // alternates, so no two adjacent sections are the same height.
-        // `normal`, not `open`: measured on the shipped pages the opening block
-        // carried 400px of ruled paper above its heading, which read as the
-        // page having stalled rather than as an index beginning.
-        const density = index === 0 ? "normal" : index % 2 === 1 ? "tight" : "normal"
         const icon = section.id ? SECTION_ICON[section.id] : undefined
         const extra = section.id ? extras?.[section.id] : undefined
         const aside =
@@ -131,22 +125,29 @@ export function CapabilitySections({
             ? SECTION_ASIDE[section.id](reconstruction)
             : undefined
         return (
-          <Section key={section.title} id={section.id} tone={tone} density={density}>
-            <div className="lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+          <Section
+            key={section.title}
+            id={section.id}
+            tone={tone}
+            density={index % 2 === 0 ? "normal" : "tight"}
+            className="capability-section scroll-mt-16"
+          >
+            <div className="chapter-rule" aria-hidden />
+            <div className="lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)] lg:gap-16">
               <div>
-                <h2 className="flex items-start gap-3 text-balance text-3xl font-medium leading-[1.2] tracking-tight text-ink md:text-4xl lg:text-5xl">
+                <h2 className="flex items-start gap-4 text-balance text-3xl font-semibold leading-[1.2] tracking-tight text-ink md:text-4xl lg:text-5xl">
                   {/* A box one line tall centres the mark on the title's first
                    * line at every breakpoint; a fixed top margin only did at
                    * one size and left it riding high on the 48px line. */}
                   {icon ? (
                     <span aria-hidden className="flex h-[1lh] shrink-0 items-center">
-                      <Icon name={icon} size={20} className="text-muted" />
+                      <Icon name={icon} size={20} className="size-6 text-ink" />
                     </span>
                   ) : null}
                   {section.title}
                 </h2>
               </div>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted lg:mt-0 lg:self-end lg:pb-2">
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted lg:mt-0 lg:self-center xl:text-xl">
                 {section.subtitle}
               </p>
             </div>
@@ -158,7 +159,7 @@ export function CapabilitySections({
               // the surface before the list that describes it.
               <div
                 data-slot="capability-figure-row"
-                className="mt-12 flex flex-col-reverse gap-10 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-12"
+                className="mt-8 flex flex-col-reverse gap-6 lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:items-start lg:gap-12"
               >
                 <CapabilityGrid
                   entries={section.entries}
@@ -168,10 +169,10 @@ export function CapabilitySections({
                   docsOrigin={docsOrigin}
                   layout="stack"
                 />
-                <div className="min-w-0">{extra.figure}</div>
+                <div className="min-w-0 lg:sticky lg:top-24">{extra.figure}</div>
               </div>
             ) : (
-              <div className="mt-12">
+              <div className="mt-8 border-t border-hairline">
                 <CapabilityGrid
                   entries={section.entries}
                   learnMore={learnMore}

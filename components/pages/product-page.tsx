@@ -88,6 +88,7 @@ export function ProductPage({ locale }: { locale: Locale }) {
   return (
     <SiteShell locale={locale} route="/product">
       <PageHeader
+        artwork="workbench"
         copy={copy.product.header}
         common={copy.common}
         locale={locale}

@@ -48,7 +48,10 @@ import { DownloadPage } from "./download-page"
 describe("DownloadPage with a published release", () => {
   it("names the version and publication date instead of a hand-written string", () => {
     render(<DownloadPage locale="en" />)
-    expect(screen.getByText(en.download.platformsTitle)).toBeInTheDocument()
+    expect(screen.getByText(en.download.platformsTitle).closest("#installers")).not.toBeNull()
+    for (const action of screen.getAllByRole("link", { name: en.common.download.available })) {
+      expect(action).toHaveAttribute("href", "#installers")
+    }
     // The version line under the section title — the CTA above also names the
     // tag, so this is scoped to the one that carries the publication date.
     expect(

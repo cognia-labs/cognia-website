@@ -6,6 +6,22 @@ import { PageHeader } from "./page-header"
 const DOCS = "https://docs.example.test"
 
 describe("PageHeader", () => {
+  it("keeps the section index alongside the matching page illustration", () => {
+    const { container } = render(
+      <PageHeader
+        artwork="workbench"
+        copy={en.product.header}
+        common={en.common}
+        locale="en"
+        sections={en.product.sections}
+      />
+    )
+    expect(container.querySelector('img[src="/artwork/workbench.webp"]')).toHaveAttribute("alt", "")
+    const index = screen.getByRole("navigation", { name: en.common.onThisPage })
+    expect(index.querySelectorAll("a")).toHaveLength(en.product.sections.length)
+    expect(container.querySelector("[data-art] img")).toHaveAttribute("loading", "eager")
+  })
+
   it("renders the eyebrow, title and subtitle", () => {
     render(<PageHeader copy={en.product.header} common={en.common} locale="en" />)
     expect(screen.getByText(en.product.header.eyebrow)).toBeInTheDocument()

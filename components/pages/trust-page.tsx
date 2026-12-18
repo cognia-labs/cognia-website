@@ -25,6 +25,7 @@ export function TrustPage({ locale }: { locale: Locale }) {
   return (
     <SiteShell locale={locale} route="/trust">
       <PageHeader
+        artwork="trust"
         copy={copy.trust.header}
         common={copy.common}
         locale={locale}

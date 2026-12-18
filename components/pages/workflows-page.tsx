@@ -22,6 +22,7 @@ export function WorkflowsPage({ locale }: { locale: Locale }) {
   return (
     <SiteShell locale={locale} route="/workflows">
       <PageHeader
+        artwork="workflows"
         copy={copy.workflows.header}
         common={copy.common}
         locale={locale}

@@ -83,7 +83,9 @@ describe("ChangelogMonth", () => {
     expect(screen.queryByRole("button", { name: /more/ })).toBeNull()
     expect(screen.getByText(/Loaded 5 more entries/)).toBeInTheDocument()
     // Focus moved to the first newly revealed entry instead of dropping to body.
-    expect(document.activeElement?.id).toBe(`entry-${PAGE_SIZE}`)
+    const firstNew = screen.getAllByRole("listitem")[PAGE_SIZE]
+    expect(firstNew).toHaveFocus()
+    expect(firstNew).toHaveAttribute("id", `entry-entry-${PAGE_SIZE}`)
   })
 
   it("auto-opens and fetches chunk when URL hash jumps to this month (W11, P01)", async () => {
@@ -111,11 +113,14 @@ describe("ChangelogMonth", () => {
       window.location.hash = "#month-2026-05"
       window.dispatchEvent(new HashChangeEvent("hashchange"))
     })
+    expect(screen.getByRole("status")).toHaveClass("loading-signal")
+    expect(screen.getAllByText(en.changelog.loadingMonth)).toHaveLength(1)
 
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith("/data/changelog/months/2026-05.json")
     )
     await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(2))
+    expect(screen.queryByRole("status")).toBeNull()
     expect(container.querySelector("details")).toHaveAttribute("open")
   })
 

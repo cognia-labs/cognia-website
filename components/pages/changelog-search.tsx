@@ -5,6 +5,7 @@ import { format } from "@web/content"
 import type { ChangelogPageCopy } from "@web/content/types"
 import type { Bump } from "@web/lib/evidence"
 import { REPO_URL } from "@web/lib/site"
+import { cn } from "@web/lib/utils"
 
 interface SearchIndexRecord {
   id: string
@@ -74,9 +75,13 @@ export function ChangelogSearch({
   }, [active, bump, pkg, query, records])
 
   return (
-    <div className="mt-8 rounded-panel border border-hairline bg-paper p-4">
-      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_auto]">
-        <label className="block">
+    <div
+      role="search"
+      aria-label={copy.searchLabel}
+      className="mt-8 rounded-panel border border-hairline bg-surface p-3 sm:p-4 [overflow-wrap:anywhere]"
+    >
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto_auto]">
+        <label className="block min-w-0 sm:col-span-2 xl:col-span-1">
           <span className="sr-only">{copy.searchLabel}</span>
           <input
             type="search"
@@ -88,7 +93,7 @@ export function ChangelogSearch({
             }}
             placeholder={copy.searchPlaceholder}
             aria-label={copy.searchLabel}
-            className="h-9 w-full rounded-control border border-hairline-strong bg-paper px-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+            className="h-11 w-full rounded-control border border-hairline-strong bg-paper px-3 text-base text-ink placeholder:text-muted focus:border-ink"
           />
         </label>
 
@@ -99,7 +104,7 @@ export function ChangelogSearch({
             setBump(event.target.value as Bump | "all")
             void ensureIndex()
           }}
-          className="h-9 rounded-control border border-hairline-strong bg-paper px-3 font-mono text-xs text-ink"
+          className="h-11 min-w-0 max-w-full rounded-control border border-hairline-strong bg-paper px-3 text-sm text-ink xl:max-w-56"
         >
           <option value="all">{copy.allBumpsLabel}</option>
           <option value="major">{copy.bumpLabels.major}</option>
@@ -115,7 +120,7 @@ export function ChangelogSearch({
               setPkg(event.target.value)
               void ensureIndex()
             }}
-            className="h-9 rounded-control border border-hairline-strong bg-paper px-3 font-mono text-xs text-ink"
+            className="h-11 min-w-0 max-w-full rounded-control border border-hairline-strong bg-paper px-3 text-sm text-ink xl:max-w-56"
           >
             <option value="all">{copy.allPackagesLabel}</option>
             {packages.map((name) => (
@@ -130,7 +135,10 @@ export function ChangelogSearch({
       {active ? (
         <div className="mt-4 border-t border-hairline pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-mono text-xs text-muted">
+            <p
+              role="status"
+              className={cn("font-mono text-xs text-muted", loading && "loading-signal")}
+            >
               {loading
                 ? copy.searchingLabel
                 : failed

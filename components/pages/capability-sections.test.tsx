@@ -64,7 +64,7 @@ describe("CapabilitySections", () => {
     expect(rhythm[0]).toBe("py-20")
   })
 
-  it("draws no rhythm texture and no index numbers on sub-page sections", () => {
+  it("keeps decorative rules separate from headings and leaves numbering to the index", () => {
     const { container } = render(
       <CapabilitySections
         sections={en.product.sections}
@@ -73,9 +73,11 @@ describe("CapabilitySections", () => {
         docsOrigin={DOCS}
       />
     )
-    // DESIGN.md: texture only under an instrument, and sub-pages do not number
-    // their sections (the homepage's index tags are its own).
+    expect(container.querySelectorAll('.chapter-rule[aria-hidden="true"]')).toHaveLength(
+      en.product.sections.length
+    )
     expect(container.querySelectorAll(".rhythm-lines")).toHaveLength(0)
+    expect(container.querySelector('[data-slot="section-index"]')).toBeNull()
     for (const heading of container.querySelectorAll("section h2")) {
       expect(heading.previousElementSibling).toBeNull()
     }

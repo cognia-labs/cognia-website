@@ -28,6 +28,7 @@ describe("PageClose", () => {
     const { container } = render(<PageClose locale="en" docsOrigin={DOCS} />)
     const section = container.querySelector("section")
     expect(section).toHaveClass("bg-stage", "stage-scope")
+    expect(section?.querySelector('[data-art="start"] img')).toHaveAttribute("loading", "lazy")
   })
 
   it("localises the close", () => {

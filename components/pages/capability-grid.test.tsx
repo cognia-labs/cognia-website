@@ -28,7 +28,7 @@ describe("CapabilityGrid", () => {
       />
     )
     for (const entry of entries) {
-      expect(screen.getByText(entry.name)).toBeInTheDocument()
+      expect(screen.getByRole("heading", { level: 3, name: entry.name })).toBeInTheDocument()
       expect(screen.getByText(entry.body)).toBeInTheDocument()
     }
   })
